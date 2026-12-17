@@ -10,6 +10,7 @@ import {
   Utensils,
   Mic2,
   Music,
+  Waves,
   Phone,
   ExternalLink,
   Check,
@@ -186,13 +187,15 @@ export function ExperienceSections({ lang }: { lang: Language }) {
             </p>
           </EditorialReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
             {NEARBY_PLACES.map((place, idx) => {
               const Icon =
                 place.category === "restaurant"
                   ? Utensils
                   : place.category === "karaoke"
                   ? Mic2
+                  : place.category === "spa"
+                  ? Waves
                   : Music;
               return (
                 <motion.div
@@ -201,25 +204,32 @@ export function ExperienceSections({ lang }: { lang: Language }) {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: idx * 0.08 }}
-                  className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-7 flex flex-col justify-between hover:border-[#b89b72] transition-colors"
+                  className="group rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] overflow-hidden flex flex-col justify-between hover:border-[#b89b72] transition-colors"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-5">
-                      <div className="h-11 w-11 rounded-2xl bg-[#ebe3d5] flex items-center justify-center text-[#344541]">
-                        <Icon className="h-5 w-5" />
+                    <div className="relative h-40 overflow-hidden bg-[#ebe3d5]">
+                      <img
+                        src={place.imageUrl}
+                        alt={place.name}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                      <div className="absolute top-3 left-3 h-9 w-9 rounded-full bg-[#f5f2ef]/90 backdrop-blur-sm flex items-center justify-center text-[#344541] shadow">
+                        <Icon className="h-4 w-4" />
                       </div>
-                      <span className="rounded-full bg-[#344541]/10 px-3 py-1 text-xs font-semibold text-[#344541]">
+                      <span className="absolute top-3 right-3 rounded-full bg-[#344541]/90 px-3 py-1 text-[11px] font-semibold text-[#f5f2ef]">
                         {tNear.walkMin.replace("{n}", String(place.walkMinutes))}
                       </span>
                     </div>
-                    <h3 className="font-display text-2xl font-semibold text-[#282727] mb-2">
-                      {place.name}
-                    </h3>
-                    <p className="text-sm text-[#5c554c] leading-relaxed">
-                      {place.description[lang]}
-                    </p>
+                    <div className="p-6">
+                      <h3 className="font-display text-2xl font-semibold text-[#282727] mb-2">
+                        {place.name}
+                      </h3>
+                      <p className="text-sm text-[#5c554c] leading-relaxed">
+                        {place.description[lang]}
+                      </p>
+                    </div>
                   </div>
-                  <div className="mt-5 pt-4 border-t border-[#e4dacb] text-xs font-medium text-[#7a6b58]">
+                  <div className="px-6 pb-5 pt-3 border-t border-[#e4dacb] text-xs font-medium text-[#7a6b58]">
                     {place.hours}
                   </div>
                 </motion.div>

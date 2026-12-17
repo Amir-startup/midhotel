@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -11,10 +11,13 @@ import {
   Phone,
   Minus,
   Plus,
+  Infinity as InfinityIcon,
+  X,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import {
   FIRST_VISIT_DISCOUNT_PERCENT,
-  MANAGERS_DATA,
   ROOMS_DATA,
   type BookingRecord,
   type Language,
@@ -33,22 +36,7 @@ interface BookingCalculatorProps {
   ) => Promise<BookingRecord>;
 }
 
-const CALENDAR_DAYS = Array.from({ length: 21 }, (_, idx) => {
-  const dayNum = 17 + idx;
-  if (dayNum <= 31) {
-    return {
-      iso: `2026-12-${String(dayNum).padStart(2, "0")}`,
-      label: String(dayNum),
-      month: "DEC",
-    };
-  }
-  const janDay = dayNum - 31;
-  return {
-    iso: `2027-01-${String(janDay).padStart(2, "0")}`,
-    label: String(janDay),
-    month: "JAN",
-  };
-});
+const FOREVER_MULTIPLIER = 365;
 
 export function BookingCalculator({
   lang,
@@ -59,36 +47,81 @@ export function BookingCalculator({
 }: BookingCalculatorProps) {
   const t = TRANSLATIONS[lang].booking;
 
-  const [stayMode, setStayMode] = useState<"hourly" | "daily">("daily");
+  const [stayMode, setStayMode] = useState<"hourly" | "daily" | "forever">("daily");
   const [durationUnits, setDurationUnits] = useState<number>(2);
   const [adultsCount, setAdultsCount] = useState<number>(2);
   const [childrenCount, setChildrenCount] = useState<number>(1);
   const [isFirstVisit, setIsFirstVisit] = useState<boolean>(true);
+
+  const [calYear, setCalYear] = useState<number>(2026);
+  const [calMonth, setCalMonth] = useState<number>(11); // 0-indexed (11 = December)
   const [checkIn, setCheckIn] = useState<string>("2026-12-19");
   const [checkOut, setCheckOut] = useState<string>("2026-12-21");
+
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [guestName, setGuestName] = useState<string>("");
   const [guestPhone, setGuestPhone] = useState<string>("");
   const [guestEmail, setGuestEmail] = useState<string>("");
-  const [registrarId, setRegistrarId] = useState<string>(MANAGERS_DATA[0].id);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [submittedRecord, setSubmittedRecord] = useState<BookingRecord | null>(null);
 
-  const selectedRegistrar =
-    MANAGERS_DATA.find((m) => m.id === registrarId) ?? MANAGERS_DATA[0];
+  const monthNames = useMemo(
+    () =>
+      lang === "ru"
+        ? [
+            "Январь",
+            "Февраль",
+            "Март",
+            "Апрель",
+            "Май",
+            "Июнь",
+            "Июль",
+            "Август",
+            "Сентябрь",
+            "Октябрь",
+            "Ноябрь",
+            "Декабрь",
+          ]
+        : [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+          ],
+    [lang]
+  );
+
+  const daysInMonth = useMemo(() => {
+    const count = new Date(calYear, calMonth + 1, 0).getDate();
+    return Array.from({ length: count }, (_, idx) => {
+      const day = idx + 1;
+      const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(
+        day
+      ).padStart(2, "0")}`;
+      return { iso, day };
+    });
+  }, [calYear, calMonth]);
 
   const busyDates = useMemo(() => {
     const set = new Set<string>();
     for (const b of bookings) {
-      if (b.status === "cancelled") continue;
-      if (b.roomId !== selectedRoom.id) continue;
-      for (const d of CALENDAR_DAYS) {
+      if (b.status === "cancelled" || b.roomId !== selectedRoom.id) continue;
+      for (const d of daysInMonth) {
         if (d.iso >= b.checkIn && d.iso <= b.checkOut) {
           set.add(d.iso);
         }
       }
     }
     return set;
-  }, [bookings, selectedRoom.id]);
+  }, [bookings, selectedRoom.id, daysInMonth]);
 
   const adultRate =
     stayMode === "hourly"
@@ -99,8 +132,11 @@ export function BookingCalculator({
       ? selectedRoom.childHourlyRate
       : selectedRoom.childDailyRate;
 
-  const adultsSubtotal = adultsCount * adultRate * durationUnits;
-  const childrenSubtotal = childrenCount * childRate * durationUnits;
+  const effectiveUnits =
+    stayMode === "forever" ? FOREVER_MULTIPLIER : durationUnits;
+
+  const adultsSubtotal = adultsCount * adultRate * effectiveUnits;
+  const childrenSubtotal = childrenCount * childRate * effectiveUnits;
   const baseTotal = adultsSubtotal + childrenSubtotal;
   const discountAmount = isFirstVisit
     ? (baseTotal * FIRST_VISIT_DISCOUNT_PERCENT) / 100
@@ -109,6 +145,11 @@ export function BookingCalculator({
   const totalPeople = adultsCount + childrenCount;
 
   const handleDateClick = (iso: string) => {
+    if (stayMode === "forever") {
+      setCheckIn(iso);
+      setCheckOut("3000-12-31");
+      return;
+    }
     if (!checkIn || (checkIn && checkOut && iso <= checkIn)) {
       setCheckIn(iso);
       setCheckOut(iso);
@@ -124,6 +165,34 @@ export function BookingCalculator({
     }
   };
 
+  const handleCheckInDateInput = (val: string) => {
+    setCheckIn(val);
+    if (stayMode !== "forever" && val && checkOut && checkOut > val) {
+      const diff = Math.max(
+        1,
+        Math.round(
+          (new Date(checkOut).getTime() - new Date(val).getTime()) /
+            (1000 * 60 * 60 * 24)
+        )
+      );
+      if (stayMode === "daily") setDurationUnits(diff);
+    }
+  };
+
+  const handleCheckOutDateInput = (val: string) => {
+    setCheckOut(val);
+    if (stayMode !== "forever" && checkIn && val && val >= checkIn) {
+      const diff = Math.max(
+        1,
+        Math.round(
+          (new Date(val).getTime() - new Date(checkIn).getTime()) /
+            (1000 * 60 * 60 * 24)
+        )
+      );
+      if (stayMode === "daily") setDurationUnits(diff);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!guestName.trim() || !guestPhone.trim()) return;
@@ -136,9 +205,9 @@ export function BookingCalculator({
         roomId: selectedRoom.id,
         roomName: selectedRoom.name[lang],
         checkIn,
-        checkOut,
-        stayMode,
-        durationUnits,
+        checkOut: stayMode === "forever" ? "3000-12-31" : checkOut,
+        stayMode: stayMode === "forever" ? "daily" : stayMode,
+        durationUnits: effectiveUnits,
         adultsCount,
         childrenCount,
         isFirstVisit,
@@ -146,8 +215,8 @@ export function BookingCalculator({
         baseTotal,
         finalTotal,
         status: "confirmed",
-        registrarName: selectedRegistrar.name,
-        registrarPhone: selectedRegistrar.phone,
+        registrarName: "MidHotel Direct",
+        registrarPhone: "+998 90 123-45-67",
       });
       setSubmittedRecord(saved);
       setGuestName("");
@@ -174,7 +243,7 @@ export function BookingCalculator({
         </EditorialReveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Calendar + Room + People + Mode */}
+          {/* Left Column: Room + Calendar (2026..3000) + Guests */}
           <div className="lg:col-span-7 space-y-6">
             {/* Room Selector */}
             <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6">
@@ -209,41 +278,121 @@ export function BookingCalculator({
               </div>
             </div>
 
-            {/* Interactive Availability Calendar */}
-            <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+            {/* Interactive Calendar up to Year 3000 */}
+            <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5">
                   <CalendarIcon className="h-5 w-5 text-[#344541]" />
                   <h3 className="font-display text-2xl font-semibold text-[#282727]">
                     {t.calendarTitle}
                   </h3>
                 </div>
-                <div className="flex items-center gap-4 text-xs text-[#5c554c]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#ebe3d5] border border-[#b89b72]" />
-                    {t.available}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#b89b72]" />
-                    {t.busy}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#344541]" />
-                    {t.selected}
-                  </span>
+
+                {/* Month & Year Controls (2026 - 3000) */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (calMonth === 0) {
+                        setCalMonth(11);
+                        setCalYear((y) => Math.max(2026, y - 1));
+                      } else {
+                        setCalMonth((m) => m - 1);
+                      }
+                    }}
+                    className="h-8 w-8 rounded-full bg-[#ebe3d5] flex items-center justify-center hover:bg-[#dfd3c0] cursor-pointer"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <select
+                    value={calMonth}
+                    onChange={(e) => setCalMonth(Number(e.target.value))}
+                    className="rounded-full bg-[#ebe3d5] px-3 py-1.5 text-xs font-semibold text-[#282727] cursor-pointer"
+                  >
+                    {monthNames.map((m, idx) => (
+                      <option key={m} value={idx}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    min={2026}
+                    max={3000}
+                    value={calYear}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val >= 2026 && val <= 3000) setCalYear(val);
+                    }}
+                    className="w-20 rounded-full bg-[#ebe3d5] px-3 py-1.5 text-xs font-semibold text-center text-[#282727]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (calMonth === 11) {
+                        setCalMonth(0);
+                        setCalYear((y) => Math.min(3000, y + 1));
+                      } else {
+                        setCalMonth((m) => m + 1);
+                      }
+                    }}
+                    className="h-8 w-8 rounded-full bg-[#ebe3d5] flex items-center justify-center hover:bg-[#dfd3c0] cursor-pointer"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Check-in & Check-out Direct Date Inputs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-[#f5f2ef] border border-[#e4dacb] p-3">
+                  <label className="block text-[10px] uppercase tracking-wider text-[#7a6b58] mb-1">
+                    {t.checkIn}
+                  </label>
+                  <input
+                    type="date"
+                    min="2026-12-17"
+                    max="3000-12-31"
+                    value={checkIn}
+                    onChange={(e) => handleCheckInDateInput(e.target.value)}
+                    className="w-full bg-transparent text-sm font-semibold text-[#282727] focus:outline-none"
+                  />
+                </div>
+                <div className="rounded-2xl bg-[#f5f2ef] border border-[#e4dacb] p-3">
+                  <label className="block text-[10px] uppercase tracking-wider text-[#7a6b58] mb-1">
+                    {t.checkOut}
+                  </label>
+                  {stayMode === "forever" ? (
+                    <div className="text-sm font-semibold text-[#344541] flex items-center gap-1.5 py-0.5">
+                      <InfinityIcon className="h-4 w-4" />
+                      <span>3000+ (Навсегда)</span>
+                    </div>
+                  ) : (
+                    <input
+                      type="date"
+                      min={checkIn}
+                      max="3000-12-31"
+                      value={checkOut}
+                      onChange={(e) => handleCheckOutDateInput(e.target.value)}
+                      className="w-full bg-transparent text-sm font-semibold text-[#282727] focus:outline-none"
+                    />
+                  )}
                 </div>
               </div>
 
               <div className="grid grid-cols-7 gap-2">
-                {CALENDAR_DAYS.map((day) => {
-                  const isBusy = busyDates.has(day.iso);
-                  const isSelected = day.iso >= checkIn && day.iso <= checkOut;
+                {daysInMonth.map((d) => {
+                  const isBusy = busyDates.has(d.iso);
+                  const isSelected =
+                    stayMode === "forever"
+                      ? d.iso === checkIn
+                      : d.iso >= checkIn && d.iso <= checkOut;
                   return (
                     <button
-                      key={day.iso}
+                      key={d.iso}
                       type="button"
-                      onClick={() => handleDateClick(day.iso)}
-                      className={`relative rounded-xl py-2.5 px-1 text-center border transition-all cursor-pointer ${
+                      onClick={() => handleDateClick(d.iso)}
+                      className={`relative rounded-xl py-2 px-1 text-center border transition-all cursor-pointer ${
                         isSelected
                           ? "bg-[#344541] text-[#f5f2ef] border-[#344541] shadow-sm"
                           : isBusy
@@ -251,50 +400,37 @@ export function BookingCalculator({
                           : "bg-[#f5f2ef] text-[#282727] border-[#e4dacb] hover:border-[#344541]"
                       }`}
                     >
-                      <span className="block text-[9px] uppercase tracking-wider opacity-70">
-                        {day.month}
-                      </span>
-                      <span className="text-sm font-semibold">{day.label}</span>
+                      <span className="text-xs font-semibold">{d.day}</span>
                       {isBusy && (
-                        <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#b89b72]" />
+                        <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#b89b72]" />
                       )}
                     </button>
                   );
                 })}
               </div>
-
-              <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#5c554c]">
-                <span>
-                  {t.checkIn}: <strong className="text-[#282727]">{checkIn}</strong>
-                </span>
-                <span>
-                  {t.checkOut}: <strong className="text-[#282727]">{checkOut}</strong>
-                </span>
-              </div>
             </div>
 
-            {/* Stay Format & Guest Counters */}
+            {/* Stay Format (Hourly / Daily / Forever) & Guest Steppers */}
             <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6 space-y-6">
-              {/* Hourly vs Daily + Duration */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6257] mb-2">
                     {t.stayMode}
                   </label>
-                  <div className="inline-flex rounded-full bg-[#ebe3d5] p-1 w-full">
+                  <div className="grid grid-cols-3 rounded-full bg-[#ebe3d5] p-1 gap-1">
                     <button
                       type="button"
                       onClick={() => {
                         setStayMode("hourly");
                         setDurationUnits(4);
                       }}
-                      className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      className={`flex items-center justify-center gap-1 py-2 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                         stayMode === "hourly"
                           ? "bg-[#344541] text-[#f5f2ef]"
                           : "text-[#5c554c]"
                       }`}
                     >
-                      <Clock className="h-3.5 w-3.5" />
+                      <Clock className="h-3 w-3" />
                       {t.hourly}
                     </button>
                     <button
@@ -303,37 +439,57 @@ export function BookingCalculator({
                         setStayMode("daily");
                         setDurationUnits(2);
                       }}
-                      className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      className={`flex items-center justify-center gap-1 py-2 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                         stayMode === "daily"
                           ? "bg-[#344541] text-[#f5f2ef]"
                           : "text-[#5c554c]"
                       }`}
                     >
-                      <CalendarIcon className="h-3.5 w-3.5" />
+                      <CalendarIcon className="h-3 w-3" />
                       {t.daily}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStayMode("forever")}
+                      className={`flex items-center justify-center gap-1 py-2 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                        stayMode === "forever"
+                          ? "bg-[#344541] text-[#f5f2ef]"
+                          : "text-[#5c554c]"
+                      }`}
+                    >
+                      <InfinityIcon className="h-3 w-3" />
+                      {lang === "ru" ? "Навсегда" : lang === "uz" ? "Doimiy" : "Forever"}
                     </button>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b6257] mb-2">
-                    {stayMode === "hourly" ? t.hoursLabel : t.daysLabel}
+                    {stayMode === "forever"
+                      ? lang === "ru"
+                        ? "Тариф Навсегда (365 дн. пакет)"
+                        : "Forever Plan (365d)"
+                      : stayMode === "hourly"
+                      ? t.hoursLabel
+                      : t.daysLabel}
                   </label>
                   <div className="flex items-center justify-between rounded-full border border-[#dfd3c0] bg-[#f5f2ef] px-3 py-1.5">
                     <button
                       type="button"
+                      disabled={stayMode === "forever"}
                       onClick={() => setDurationUnits((d) => Math.max(1, d - 1))}
-                      className="h-8 w-8 rounded-full bg-[#ebe3d5] flex items-center justify-center hover:bg-[#dfd3c0] cursor-pointer"
+                      className="h-8 w-8 rounded-full bg-[#ebe3d5] flex items-center justify-center hover:bg-[#dfd3c0] cursor-pointer disabled:opacity-40"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
                     <span className="font-semibold text-base text-[#282727]">
-                      {durationUnits}
+                      {stayMode === "forever" ? "∞" : durationUnits}
                     </span>
                     <button
                       type="button"
-                      onClick={() => setDurationUnits((d) => Math.min(30, d + 1))}
-                      className="h-8 w-8 rounded-full bg-[#ebe3d5] flex items-center justify-center hover:bg-[#dfd3c0] cursor-pointer"
+                      disabled={stayMode === "forever"}
+                      onClick={() => setDurationUnits((d) => Math.min(365, d + 1))}
+                      className="h-8 w-8 rounded-full bg-[#ebe3d5] flex items-center justify-center hover:bg-[#dfd3c0] cursor-pointer disabled:opacity-40"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -396,7 +552,6 @@ export function BookingCalculator({
                 </div>
               </div>
 
-              {/* First-visit discount toggle */}
               <label className="flex items-center justify-between gap-4 rounded-2xl bg-[#344541]/8 border border-[#344541]/25 p-4 cursor-pointer">
                 <div className="flex items-start gap-3">
                   <Sparkles className="h-5 w-5 text-[#344541] mt-0.5 shrink-0" />
@@ -417,12 +572,9 @@ export function BookingCalculator({
             </div>
           </div>
 
-          {/* Right Column: Instant Breakdown & Booking Submission */}
+          {/* Right Column: Unified Live Calculation & Check-in Trigger */}
           <div className="lg:col-span-5">
-            <motion.form
-              onSubmit={handleSubmit}
-              className="sticky top-24 rounded-3xl bg-[#344541] text-[#f5f2ef] p-6 sm:p-8 shadow-[0_25px_60px_-25px_rgba(40,39,39,0.45)] space-y-6"
-            >
+            <div className="sticky top-24 rounded-3xl bg-[#344541] text-[#f5f2ef] p-6 sm:p-8 shadow-[0_25px_60px_-25px_rgba(40,39,39,0.45)] space-y-6">
               <div className="flex items-center justify-between border-b border-[#f5f2ef]/15 pb-4">
                 <div>
                   <span className="text-[11px] uppercase tracking-[0.2em] text-[#ebe3d5]/80">
@@ -434,17 +586,14 @@ export function BookingCalculator({
                 </div>
                 <div className="flex items-center gap-1.5 rounded-full bg-[#f5f2ef]/10 px-3 py-1.5 text-xs font-semibold">
                   <Users className="h-3.5 w-3.5 text-[#10e98e]" />
-                  <span>
-                    {totalPeople} {t.totalPeople.split(" ")[0]}
-                  </span>
+                  <span>{totalPeople}</span>
                 </div>
               </div>
 
-              {/* Live Price Breakdown */}
               <div className="space-y-2.5 text-sm">
                 <div className="flex justify-between text-[#ebe3d5]">
                   <span>
-                    {t.adultsPaying} ({adultsCount} × ${adultRate} × {durationUnits})
+                    {t.adultsPaying} ({adultsCount} × ${adultRate} × {effectiveUnits})
                   </span>
                   <span className="font-semibold text-[#f5f2ef]">
                     ${adultsSubtotal.toFixed(2)}
@@ -452,7 +601,7 @@ export function BookingCalculator({
                 </div>
                 <div className="flex justify-between text-[#ebe3d5]">
                   <span>
-                    {t.childrenPaying} ({childrenCount} × ${childRate} × {durationUnits})
+                    {t.childrenPaying} ({childrenCount} × ${childRate} × {effectiveUnits})
                   </span>
                   <span className="font-semibold text-[#f5f2ef]">
                     ${childrenSubtotal.toFixed(2)}
@@ -476,79 +625,196 @@ export function BookingCalculator({
                 </div>
               </div>
 
-              {/* Guest Details & Registrar */}
-              <div className="space-y-3 pt-2">
-                <input
-                  type="text"
-                  required
-                  value={guestName}
-                  onChange={(e) => setGuestName(e.target.value)}
-                  placeholder={t.guestName}
-                  className="w-full rounded-xl bg-[#f5f2ef]/10 border border-[#f5f2ef]/20 px-4 py-3 text-sm text-[#f5f2ef] placeholder:text-[#ebe3d5]/60 focus:outline-none focus:border-[#10e98e]"
-                />
-                <input
-                  type="tel"
-                  required
-                  value={guestPhone}
-                  onChange={(e) => setGuestPhone(e.target.value)}
-                  placeholder={t.guestPhone}
-                  className="w-full rounded-xl bg-[#f5f2ef]/10 border border-[#f5f2ef]/20 px-4 py-3 text-sm text-[#f5f2ef] placeholder:text-[#ebe3d5]/60 focus:outline-none focus:border-[#10e98e]"
-                />
-                <input
-                  type="email"
-                  value={guestEmail}
-                  onChange={(e) => setGuestEmail(e.target.value)}
-                  placeholder={t.guestEmail}
-                  className="w-full rounded-xl bg-[#f5f2ef]/10 border border-[#f5f2ef]/20 px-4 py-3 text-sm text-[#f5f2ef] placeholder:text-[#ebe3d5]/60 focus:outline-none focus:border-[#10e98e]"
-                />
-
-                <div>
-                  <label className="block text-[11px] uppercase tracking-wider text-[#ebe3d5]/80 mb-1.5">
-                    {t.registrarSelect}
-                  </label>
-                  <select
-                    value={registrarId}
-                    onChange={(e) => setRegistrarId(e.target.value)}
-                    className="w-full rounded-xl bg-[#282727] border border-[#f5f2ef]/20 px-4 py-3 text-sm text-[#f5f2ef] focus:outline-none focus:border-[#10e98e]"
-                  >
-                    {MANAGERS_DATA.map((mgr) => (
-                      <option key={mgr.id} value={mgr.id}>
-                        {mgr.name} ({mgr.phone})
-                      </option>
-                    ))}
-                  </select>
-                  <div className="mt-2 flex items-center gap-2 text-xs text-[#ebe3d5]/85">
-                    <Phone className="h-3.5 w-3.5 text-[#10e98e]" />
-                    <span>{selectedRegistrar.phone}</span>
-                  </div>
-                </div>
-              </div>
-
               <button
-                type="submit"
-                disabled={submitting}
-                className="w-full rounded-full bg-[#f5f2ef] text-[#282727] py-3.5 px-6 text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#10e98e] hover:text-[#282727] transition-all cursor-pointer disabled:opacity-60"
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="w-full rounded-full bg-[#f5f2ef] text-[#282727] py-4 px-6 text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#10e98e] transition-all cursor-pointer shadow-lg"
               >
-                {submitting ? "..." : t.submitBtn}
+                {lang === "ru"
+                  ? "Заселиться"
+                  : lang === "uz"
+                  ? "Joylashtirish"
+                  : "Check In Now"}
               </button>
 
-              {submittedRecord && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl bg-[#10e98e]/15 border border-[#10e98e]/40 p-4 text-xs space-y-1"
-                >
-                  <div className="flex items-center gap-2 font-semibold text-[#10e98e]">
-                    <CheckCircle2 className="h-4 w-4" />
-                    {t.successTitle}
-                  </div>
-                  <p className="text-[#ebe3d5]">{t.successDesc}</p>
-                </motion.div>
-              )}
-            </motion.form>
+              {/* Direct Booking & Support Phones (No "manager will call you") */}
+              <div className="rounded-2xl bg-[#f5f2ef]/8 border border-[#f5f2ef]/15 p-4 space-y-2 text-xs text-[#ebe3d5]">
+                <div className="flex items-start gap-2">
+                  <Phone className="h-4 w-4 text-[#10e98e] shrink-0 mt-0.5" />
+                  <span>
+                    {lang === "ru"
+                      ? "Если хотите забронировать по телефону — звоните: "
+                      : "To book by phone, call: "}
+                    <a
+                      href="tel:+998901234567"
+                      className="font-semibold text-[#f5f2ef] underline"
+                    >
+                      +998 90 123-45-67
+                    </a>
+                  </span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <Phone className="h-4 w-4 text-[#b89b72] shrink-0 mt-0.5" />
+                  <span>
+                    {lang === "ru"
+                      ? "Если возникли вопросы или проблемы — служба заботы: "
+                      : "For any issues or assistance: "}
+                    <a
+                      href="tel:+998902345678"
+                      className="font-semibold text-[#f5f2ef] underline"
+                    >
+                      +998 90 234-56-78
+                    </a>
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Smooth Pop-up Check-In Modal */}
+      <AnimatePresence>
+        {modalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-[#282727]/65 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 20 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-lg rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6 sm:p-8 shadow-2xl space-y-5"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#344541]">
+                    MidHotel Check-In
+                  </span>
+                  <h3 className="font-display text-3xl font-semibold text-[#282727]">
+                    {selectedRoom.name[lang]}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalOpen(false);
+                    setSubmittedRecord(null);
+                  }}
+                  className="h-9 w-9 rounded-full bg-[#ebe3d5] flex items-center justify-center hover:bg-[#dfd3c0] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Quick Duration / Forever selector inside Modal */}
+              <div className="rounded-2xl bg-[#ebe3d5]/70 p-4 space-y-3">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#344541]">
+                  <span>
+                    {lang === "ru"
+                      ? "На сколько дней заселение?"
+                      : "How many days?"}
+                  </span>
+                  <span>
+                    {stayMode === "forever"
+                      ? "Навсегда (∞)"
+                      : `${durationUnits} ${stayMode === "hourly" ? "ч" : "дн."}`}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {[1, 3, 7, 14, 30].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => {
+                        setStayMode("daily");
+                        setDurationUnits(d);
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                        stayMode === "daily" && durationUnits === d
+                          ? "bg-[#344541] text-[#f5f2ef]"
+                          : "bg-[#faf7f2] text-[#282727]"
+                      }`}
+                    >
+                      {d} {lang === "ru" ? "дн." : "d"}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setStayMode("forever")}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
+                      stayMode === "forever"
+                        ? "bg-[#344541] text-[#f5f2ef]"
+                        : "bg-[#faf7f2] text-[#282727]"
+                    }`}
+                  >
+                    {lang === "ru" ? "Навсегда" : "Forever"}
+                  </button>
+                </div>
+                <div className="flex items-baseline justify-between pt-2 border-t border-[#dfd3c0]">
+                  <span className="text-xs text-[#5c554c]">
+                    {totalPeople} гостей • {checkIn} →{" "}
+                    {stayMode === "forever" ? "3000+" : checkOut}
+                  </span>
+                  <span className="font-display text-2xl font-bold text-[#344541]">
+                    ${finalTotal.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              {submittedRecord ? (
+                <div className="rounded-2xl bg-[#344541] text-[#f5f2ef] p-5 space-y-2">
+                  <div className="flex items-center gap-2 text-[#10e98e] font-semibold">
+                    <CheckCircle2 className="h-5 w-5" />
+                    {t.successTitle}
+                  </div>
+                  <p className="text-xs text-[#ebe3d5]">
+                    {lang === "ru"
+                      ? "Ваша бронь сохранена в базе MidHotel. По любым вопросам звоните: +998 90 123-45-67."
+                      : "Your reservation is saved in MidHotel. For any questions call +998 90 123-45-67."}
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  <input
+                    type="text"
+                    required
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    placeholder={t.guestName}
+                    className="w-full rounded-xl bg-[#f5f2ef] border border-[#dfd3c0] px-4 py-3 text-sm"
+                  />
+                  <input
+                    type="tel"
+                    required
+                    value={guestPhone}
+                    onChange={(e) => setGuestPhone(e.target.value)}
+                    placeholder={t.guestPhone}
+                    className="w-full rounded-xl bg-[#f5f2ef] border border-[#dfd3c0] px-4 py-3 text-sm"
+                  />
+                  <input
+                    type="email"
+                    value={guestEmail}
+                    onChange={(e) => setGuestEmail(e.target.value)}
+                    placeholder={t.guestEmail}
+                    className="w-full rounded-xl bg-[#f5f2ef] border border-[#dfd3c0] px-4 py-3 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full rounded-full bg-[#344541] text-[#f5f2ef] py-3.5 text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#282727] transition-colors cursor-pointer"
+                  >
+                    {submitting ? "..." : t.submitBtn}
+                  </button>
+                </form>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

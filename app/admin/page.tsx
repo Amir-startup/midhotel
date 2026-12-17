@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -31,7 +31,6 @@ interface StaffSession {
 export default function AdminPortalPage() {
   const {
     bookings,
-    source,
     totalGuestsCount,
     totalAdultsCount,
     totalChildrenCount,
@@ -40,66 +39,151 @@ export default function AdminPortalPage() {
   } = useBookingsStore();
 
   const [session, setSession] = useState<StaffSession | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(() =>
+    Boolean(getSupabaseClient() && isSupabaseConfigured)
+  );
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [selectedRole, setSelectedRole] = useState<StaffRole>("admin");
-  const [fullName, setFullName] = useState("Алина Каримова");
-  const [email, setEmail] = useState("admin@midhotel.uz");
-  const [phone, setPhone] = useState("+998 90 123-45-67");
-  const [password, setPassword] = useState("midhotel2026");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
   const [authMessage, setAuthMessage] = useState("");
+  const [authSuccess, setAuthSuccess] = useState("");
 
   const [staffList, setStaffList] = useState<ManagerItem[]>(MANAGERS_DATA);
   const [newStaffName, setNewStaffName] = useState("");
   const [newStaffPhone, setNewStaffPhone] = useState("");
   const [newStaffRole, setNewStaffRole] = useState<StaffRole>("manager");
 
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase || !isSupabaseConfigured) {
+      return;
+    }
+
+    const syncSession = async () => {
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+      if (user) {
+        const meta = user.user_metadata ?? {};
+        setSession({
+          name: String(meta.full_name || user.email || "Staff"),
+          email: user.email ?? "",
+          role: meta.role === "manager" ? "manager" : "admin",
+          phone: String(meta.phone || "+998 90 123-45-67"),
+        });
+      }
+      setAuthLoading(false);
+    };
+
+    void syncSession();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      const user = nextSession?.user;
+      if (user) {
+        const meta = user.user_metadata ?? {};
+        setSession({
+          name: String(meta.full_name || user.email || "Staff"),
+          email: user.email ?? "",
+          role: meta.role === "manager" ? "manager" : "admin",
+          phone: String(meta.phone || "+998 90 123-45-67"),
+        });
+      } else {
+        setSession(null);
+      }
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthMessage("");
+    setAuthSuccess("");
 
     const supabase = getSupabaseClient();
-    if (supabase && isSupabaseConfigured) {
-      if (authMode === "register") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { full_name: fullName, role: selectedRole, phone },
-          },
-        });
-        if (error) {
-          setAuthMessage(error.message);
-          return;
-        }
-        await supabase.from("staff_profiles").upsert({
-          full_name: fullName,
+    if (!supabase || !isSupabaseConfigured) {
+      setAuthMessage(
+        "Supabase не настроен. Проверьте NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY в .env."
+      );
+      return;
+    }
+
+    if (authMode === "register") {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName, role: selectedRole, phone },
+        },
+      });
+      if (error) {
+        setAuthMessage(error.message);
+        return;
+      }
+      await supabase.from("staff_profiles").upsert({
+        auth_user_id: data.user?.id,
+        full_name: fullName,
+        email,
+        role: selectedRole,
+        phone,
+      });
+      if (data.session?.user) {
+        setSession({
+          name: fullName,
           email,
           role: selectedRole,
           phone,
         });
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
+        setAuthSuccess(
+          "Аккаунт создан! Подтвердите email (если включено в Supabase) и войдите."
+        );
+      }
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) {
+        setAuthMessage(error.message);
+        return;
+      }
+      if (data.user) {
+        const meta = data.user.user_metadata ?? {};
+        setSession({
+          name: String(meta.full_name || data.user.email || "Staff"),
+          email: data.user.email ?? email,
+          role: meta.role === "manager" ? "manager" : selectedRole,
+          phone: String(meta.phone || "+998 90 123-45-67"),
         });
-        if (error) {
-          setAuthMessage(error.message);
-          return;
-        }
       }
     }
-
-    setSession({
-      name: fullName || (selectedRole === "admin" ? "Admin" : "Manager"),
-      email,
-      role: selectedRole,
-      phone,
-    });
   };
 
-  const handleAddStaff = (e: React.FormEvent) => {
+  const handleSignOut = async () => {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setSession(null);
+  };
+
+  const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStaffName.trim() || !newStaffPhone.trim()) return;
+    const supabase = getSupabaseClient();
+    if (supabase && isSupabaseConfigured) {
+      await supabase.from("staff_profiles").insert({
+        full_name: newStaffName.trim(),
+        email: `${newStaffName.trim().toLowerCase().replace(/\s+/g, ".")}@midhotel.uz`,
+        role: newStaffRole,
+        phone: newStaffPhone.trim(),
+      });
+    }
     const added: ManagerItem = {
       id: `mgr-${Date.now()}`,
       name: newStaffName.trim(),
@@ -120,9 +204,9 @@ export default function AdminPortalPage() {
         uz: "Moslashuvchan smena",
       },
       bio: {
-        ru: "Новый сотрудник службы заботы о гостях MidHotel.",
-        en: "New MidHotel guest care team member.",
-        uz: "MidHotel jamoasining yangi a'zosi.",
+        ru: "Сотрудник службы заботы о гостях MidHotel.",
+        en: "MidHotel guest care team member.",
+        uz: "MidHotel jamoasi a'zosi.",
       },
     };
     setStaffList((prev) => [...prev, added]);
@@ -132,7 +216,6 @@ export default function AdminPortalPage() {
 
   return (
     <div className="min-h-screen bg-[#f5f2ef] text-[#282727]">
-      {/* Top Bar */}
       <header className="border-b border-[#dfd3c0] bg-[#faf7f2] px-4 sm:px-8 py-4">
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -154,7 +237,7 @@ export default function AdminPortalPage() {
                   MidHotel Staff Portal
                 </h1>
                 <p className="text-[11px] text-[#7a6b58]">
-                  Отдельная панель для Администраторов и Менеджеров
+                  Авторизация и панель Администратора / Менеджера
                 </p>
               </div>
             </div>
@@ -163,12 +246,12 @@ export default function AdminPortalPage() {
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ebe3d5] px-3 py-1.5 text-xs font-medium text-[#344541]">
               <Database className="h-3.5 w-3.5 text-[#10e98e]" />
-              {source === "supabase" ? "Supabase Live" : "Supabase Ready (Local Demo)"}
+              {isSupabaseConfigured ? "Supabase Live" : "Supabase Offline"}
             </span>
             {session && (
               <button
                 type="button"
-                onClick={() => setSession(null)}
+                onClick={handleSignOut}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#282727] text-[#f5f2ef] px-4 py-1.5 text-xs font-semibold hover:bg-[#344541] cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -180,7 +263,11 @@ export default function AdminPortalPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 sm:px-8 py-10">
-        {!session ? (
+        {authLoading ? (
+          <div className="text-center py-20 text-sm text-[#6b6257]">
+            Проверка сессии Supabase...
+          </div>
+        ) : !session ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -194,11 +281,10 @@ export default function AdminPortalPage() {
                   : "Регистрация персонала"}
               </h2>
               <p className="text-xs text-[#6b6257]">
-                Выберите роль: Администратор (полный доступ) или Менеджер-регистратор
+                Настоящая авторизация через Supabase Auth
               </p>
             </div>
 
-            {/* Auth Mode Toggle */}
             <div className="grid grid-cols-2 rounded-full bg-[#ebe3d5] p-1">
               <button
                 type="button"
@@ -224,39 +310,40 @@ export default function AdminPortalPage() {
               </button>
             </div>
 
-            {/* Role Selector */}
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setSelectedRole("admin")}
-                className={`rounded-2xl p-4 border text-left transition-all cursor-pointer ${
-                  selectedRole === "admin"
-                    ? "bg-[#344541] text-[#f5f2ef] border-[#344541]"
-                    : "bg-[#f5f2ef] border-[#dfd3c0]"
-                }`}
-              >
-                <ShieldCheck className="h-5 w-5 mb-1.5 text-[#10e98e]" />
-                <div className="text-sm font-semibold">Администратор</div>
-                <div className="text-[11px] opacity-80">
-                  Финансы, штат, аналитика
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedRole("manager")}
-                className={`rounded-2xl p-4 border text-left transition-all cursor-pointer ${
-                  selectedRole === "manager"
-                    ? "bg-[#344541] text-[#f5f2ef] border-[#344541]"
-                    : "bg-[#f5f2ef] border-[#dfd3c0]"
-                }`}
-              >
-                <UserCheck className="h-5 w-5 mb-1.5 text-[#10e98e]" />
-                <div className="text-sm font-semibold">Менеджер</div>
-                <div className="text-[11px] opacity-80">
-                  Брони, заселение, гости
-                </div>
-              </button>
-            </div>
+            {authMode === "register" && (
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedRole("admin")}
+                  className={`rounded-2xl p-4 border text-left transition-all cursor-pointer ${
+                    selectedRole === "admin"
+                      ? "bg-[#344541] text-[#f5f2ef] border-[#344541]"
+                      : "bg-[#f5f2ef] border-[#dfd3c0]"
+                  }`}
+                >
+                  <ShieldCheck className="h-5 w-5 mb-1.5 text-[#10e98e]" />
+                  <div className="text-sm font-semibold">Администратор</div>
+                  <div className="text-[11px] opacity-80">
+                    Финансы, штат, аналитика
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedRole("manager")}
+                  className={`rounded-2xl p-4 border text-left transition-all cursor-pointer ${
+                    selectedRole === "manager"
+                      ? "bg-[#344541] text-[#f5f2ef] border-[#344541]"
+                      : "bg-[#f5f2ef] border-[#dfd3c0]"
+                  }`}
+                >
+                  <UserCheck className="h-5 w-5 mb-1.5 text-[#10e98e]" />
+                  <div className="text-sm font-semibold">Менеджер</div>
+                  <div className="text-[11px] opacity-80">
+                    Брони, заселение, гости
+                  </div>
+                </button>
+              </div>
+            )}
 
             <form onSubmit={handleAuthSubmit} className="space-y-3">
               {authMode === "register" && (
@@ -274,7 +361,7 @@ export default function AdminPortalPage() {
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Телефон регистратора"
+                    placeholder="Телефон"
                     className="w-full rounded-xl bg-[#f5f2ef] border border-[#dfd3c0] px-4 py-3 text-sm"
                   />
                 </>
@@ -290,33 +377,34 @@ export default function AdminPortalPage() {
               <input
                 type="password"
                 required
+                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Пароль"
+                placeholder="Пароль (минимум 6 символов)"
                 className="w-full rounded-xl bg-[#f5f2ef] border border-[#dfd3c0] px-4 py-3 text-sm"
               />
               {authMessage && (
                 <p className="text-xs text-red-600">{authMessage}</p>
               )}
+              {authSuccess && (
+                <p className="text-xs text-[#344541] font-medium">{authSuccess}</p>
+              )}
               <button
                 type="submit"
                 className="w-full rounded-full bg-[#344541] text-[#f5f2ef] py-3.5 text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#282727] transition-colors cursor-pointer"
               >
-                {authMode === "login"
-                  ? `Войти как ${selectedRole === "admin" ? "Администратор" : "Менеджер"}`
-                  : "Зарегистрироваться и войти"}
+                {authMode === "login" ? "Войти" : "Зарегистрироваться"}
               </button>
             </form>
           </motion.div>
         ) : (
           <div className="space-y-8">
-            {/* Role Banner */}
             <div className="rounded-3xl bg-[#344541] text-[#f5f2ef] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <span className="inline-block rounded-full bg-[#10e98e]/20 text-[#10e98e] px-3 py-1 text-xs font-semibold uppercase tracking-wider mb-2">
                   {session.role === "admin"
                     ? "Панель Администратора (Полный доступ)"
-                    : "Панель Менеджера-Регистратора"}
+                    : "Панель Менеджера"}
                 </span>
                 <h2 className="font-display text-3xl sm:text-4xl font-medium">
                   Добро пожаловать, {session.name}
@@ -327,7 +415,6 @@ export default function AdminPortalPage() {
               </div>
             </div>
 
-            {/* Live Counters */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6">
                 <div className="flex items-center justify-between text-xs text-[#7a6b58] uppercase tracking-wider">
@@ -372,7 +459,7 @@ export default function AdminPortalPage() {
 
               <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6">
                 <div className="flex items-center justify-between text-xs text-[#7a6b58] uppercase tracking-wider">
-                  <span>Регистраторы</span>
+                  <span>Персонал</span>
                   <Phone className="h-4 w-4 text-[#344541]" />
                 </div>
                 <div className="font-display text-4xl font-semibold text-[#282727] mt-2">
@@ -384,7 +471,6 @@ export default function AdminPortalPage() {
               </div>
             </div>
 
-            {/* Bookings Table (Visible to both Manager & Admin) */}
             <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6 overflow-x-auto">
               <h3 className="font-display text-2xl font-semibold mb-4">
                 Журнал бронирований и счётчик гостей
@@ -396,7 +482,6 @@ export default function AdminPortalPage() {
                     <th className="pb-3">Номер и даты</th>
                     <th className="pb-3">Люди (Взр/Дет)</th>
                     <th className="pb-3">Итого</th>
-                    <th className="pb-3">Регистратор</th>
                     <th className="pb-3">Статус</th>
                   </tr>
                 </thead>
@@ -434,10 +519,6 @@ export default function AdminPortalPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-4 text-xs">
-                        <div className="font-medium">{b.registrarName}</div>
-                        <div className="text-[#6b6257]">{b.registrarPhone}</div>
-                      </td>
                       <td className="py-4">
                         <select
                           value={b.status}
@@ -461,11 +542,10 @@ export default function AdminPortalPage() {
               </table>
             </div>
 
-            {/* Admin-Only Staff Management */}
             {session.role === "admin" && (
               <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6 space-y-5">
                 <h3 className="font-display text-2xl font-semibold">
-                  Управление менеджерами и регистраторами (Только Админ)
+                  Управление персоналом (Только Админ)
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {staffList.map((s) => (
@@ -499,7 +579,7 @@ export default function AdminPortalPage() {
                     type="tel"
                     value={newStaffPhone}
                     onChange={(e) => setNewStaffPhone(e.target.value)}
-                    placeholder="Телефон регистратора"
+                    placeholder="Телефон"
                     className="flex-1 min-w-[180px] rounded-full bg-[#f5f2ef] border border-[#dfd3c0] px-4 py-2 text-sm"
                   />
                   <select

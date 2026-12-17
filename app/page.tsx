@@ -258,7 +258,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-4 text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f2ef]/10 px-3.5 py-1.5">
               <Database className="h-3.5 w-3.5 text-[#10e98e]" />
-              {isSupabaseConfigured ? "Supabase Connected" : "Supabase Ready (Local Demo Mode)"}
+              {isSupabaseConfigured ? "Supabase Live" : "Supabase"}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f2ef]/10 px-3.5 py-1.5">
               <Users className="h-3.5 w-3.5 text-[#10e98e]" />

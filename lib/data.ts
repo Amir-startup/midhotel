@@ -42,11 +42,12 @@ export interface BookItem {
 
 export interface NearbyPlace {
   id: string;
-  category: "restaurant" | "karaoke" | "entertainment";
+  category: "restaurant" | "karaoke" | "entertainment" | "spa";
   name: string;
   walkMinutes: number;
   description: Record<Language, string>;
   hours: string;
+  imageUrl: string;
 }
 
 export interface BookingRecord {
@@ -398,6 +399,7 @@ export const NEARBY_PLACES: NearbyPlace[] = [
     name: "Terracotta Bistro & Wine",
     walkMinutes: 2,
     hours: "08:00 – 23:30",
+    imageUrl: "/images/terrace-view.jpg",
     description: {
       ru: "Авторская кухня, завтраки и винная карта в 150 метрах от входа MidHotel.",
       en: "Signature dining, artisan breakfasts, and curated wine cellar 150m from our lobby.",
@@ -410,6 +412,7 @@ export const NEARBY_PLACES: NearbyPlace[] = [
     name: "Velvet Voice Karaoke Lounge",
     walkMinutes: 4,
     hours: "18:00 – 04:00",
+    imageUrl: "/images/hero-hotel.jpg",
     description: {
       ru: "Премиум караоке-комнаты с живым звуком и коктейльным баром — веселитесь рядом, а спите в полной тишине.",
       en: "Private VIP karaoke suites with studio sound — party steps away, sleep in total silence back at MidHotel.",
@@ -418,10 +421,24 @@ export const NEARBY_PLACES: NearbyPlace[] = [
   },
   {
     id: "np-3",
+    category: "spa",
+    name: "Aurelia Travertine Spa",
+    walkMinutes: 3,
+    hours: "09:00 – 22:00",
+    imageUrl: "/images/spa-center.jpg",
+    description: {
+      ru: "Термальный бассейн, хаммам и расслабляющий массаж в эстетике тёплого камня.",
+      en: "Thermal pool, hammam, and restorative massage in a warm stone sanctuary.",
+      uz: "Issiq tosh estetikasidagi termal hovuz, hammom va dam olish massaji.",
+    },
+  },
+  {
+    id: "np-4",
     category: "entertainment",
     name: "Central Promenade & Jazz Club",
     walkMinutes: 5,
     hours: "10:00 – 02:00",
+    imageUrl: "/images/library-lounge.jpg",
     description: {
       ru: "Вечерний променад, бутики, арт-галерея и живой джаз по пятницам и субботам.",
       en: "Evening promenade, boutiques, art gallery, and live jazz sessions every weekend.",
