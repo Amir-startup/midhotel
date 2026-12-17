@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #f5f2ef;
+  --bg-beige: #ebe3d5;
+  --bg-sand: #dfd3c0;
+  --sage-deep: #344541;
+  --charcoal: #282727;
+  --bronze: #b89b72;
+  --mint-pop: #10e98e;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--charcoal);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}

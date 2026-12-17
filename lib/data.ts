@@ -1,0 +1,511 @@
+export type Language = "ru" | "en" | "uz";
+
+export interface RoomItem {
+  id: string;
+  slug: string;
+  name: Record<Language, string>;
+  category: Record<Language, string>;
+  description: Record<Language, string>;
+  adultHourlyRate: number;
+  childHourlyRate: number;
+  adultDailyRate: number;
+  childDailyRate: number;
+  maxGuests: number;
+  soundproofDb: number;
+  floor: number;
+  sizeSqm: number;
+  imageUrl: string;
+  galleryUrls: { url: string; angle: Record<Language, string> }[];
+  highlights: Record<Language, string[]>;
+}
+
+export interface ManagerItem {
+  id: string;
+  name: string;
+  role: "admin" | "manager";
+  title: Record<Language, string>;
+  phone: string;
+  languages: string;
+  shift: Record<Language, string>;
+  bio: Record<Language, string>;
+}
+
+export interface BookItem {
+  id: string;
+  title: string;
+  author: string;
+  genre: Record<Language, string>;
+  language: string;
+  shelf: string;
+  available: boolean;
+}
+
+export interface NearbyPlace {
+  id: string;
+  category: "restaurant" | "karaoke" | "entertainment";
+  name: string;
+  walkMinutes: number;
+  description: Record<Language, string>;
+  hours: string;
+}
+
+export interface BookingRecord {
+  id: string;
+  guestName: string;
+  guestPhone: string;
+  guestEmail: string;
+  roomId: string;
+  roomName: string;
+  checkIn: string; // YYYY-MM-DD
+  checkOut: string; // YYYY-MM-DD
+  stayMode: "hourly" | "daily";
+  durationUnits: number;
+  adultsCount: number;
+  childrenCount: number;
+  isFirstVisit: boolean;
+  discountPercent: number;
+  baseTotal: number;
+  finalTotal: number;
+  status: "confirmed" | "checked_in" | "completed" | "cancelled";
+  registrarName: string;
+  registrarPhone: string;
+  createdAt: string;
+}
+
+export const FIRST_VISIT_DISCOUNT_PERCENT = 15;
+
+export const ROOMS_DATA: RoomItem[] = [
+  {
+    id: "room-quiet-studio",
+    slug: "quiet-beige-studio",
+    name: {
+      ru: "Тихая Студия «Травертин»",
+      en: "Quiet Travertine Studio",
+      uz: "Sokin Travertin Studiya",
+    },
+    category: {
+      ru: "Шумоподавление 45 дБ",
+      en: "45 dB Soundproof",
+      uz: "45 dB Shovqindan himoya",
+    },
+    description: {
+      ru: "Тёплый бежевый интерьер с двойным акустическим остеклением, скоростным Wi-Fi 1 Гбит/с и панорамным углом на тихий внутренний сад.",
+      en: "Warm beige interior with double acoustic glazing, 1 Gbps free Wi-Fi, and a serene angle overlooking the inner courtyard.",
+      uz: "Ikki qavatli akustik oynalar, bepul 1 Gbit/s Wi-Fi va sokin hovliga qaragan issiq bej interyer.",
+    },
+    adultHourlyRate: 18,
+    childHourlyRate: 9,
+    adultDailyRate: 95,
+    childDailyRate: 45,
+    maxGuests: 3,
+    soundproofDb: 45,
+    floor: 2,
+    sizeSqm: 34,
+    imageUrl: "/images/room-suite.jpg",
+    galleryUrls: [
+      {
+        url: "/images/room-suite.jpg",
+        angle: { ru: "Главный ракурс спальни", en: "Main Suite Angle", uz: "Asosiy yotoqxona ko'rinishi" },
+      },
+      {
+        url: "/images/hero-hotel.jpg",
+        angle: { ru: "Вид с фасада и окон", en: "Facade & Window View", uz: "Fasad va deraza ko'rinishi" },
+      },
+      {
+        url: "/images/library-lounge.jpg",
+        angle: { ru: "Доступ к тихой библиотеке", en: "Private Library Access", uz: "Kutubxona zonasi" },
+      },
+    ],
+    highlights: {
+      ru: ["Шумоизоляция -45 дБ", "Бесплатный Wi-Fi 1 Гбит/с", "Аромат натурального льна", "Доступ в библиотеку 24/7"],
+      en: ["-45 dB Acoustic Walls", "Free 1 Gbps Wi-Fi", "Organic Linen Bedding", "24/7 Library Access"],
+      uz: ["-45 dB Shovqin izolyatsiyasi", "Bepul 1 Gbit/s Wi-Fi", "Tabiiy zig'ir choyshablar", "24/7 Kutubxona"],
+    },
+  },
+  {
+    id: "room-acoustic-deluxe",
+    slug: "acoustic-deluxe-suite",
+    name: {
+      ru: "Акустический Люкс «Кашемир»",
+      en: "Cashmere Acoustic Suite",
+      uz: "Kashmir Akustik Lyuks",
+    },
+    category: {
+      ru: "Шумоподавление 50 дБ",
+      en: "50 dB Soundproof",
+      uz: "50 dB Shovqindan himoya",
+    },
+    description: {
+      ru: "Просторный номер с мягкими панелями из дуба и бука, абсолютной тишиной даже при оживлённой улице рядом и отдельной зоной отдыха.",
+      en: "Spacious suite wrapped in pale oak acoustic panels, offering complete silence from the lively street outside and a private lounge corner.",
+      uz: "Och eman akustik panellari bilan qoplangan keng lyuks xona — tashqaridagi gavjum ko'chadan to'liq sokinlik.",
+    },
+    adultHourlyRate: 24,
+    childHourlyRate: 12,
+    adultDailyRate: 135,
+    childDailyRate: 60,
+    maxGuests: 4,
+    soundproofDb: 50,
+    floor: 3,
+    sizeSqm: 48,
+    imageUrl: "/images/room-suite.jpg",
+    galleryUrls: [
+      {
+        url: "/images/room-suite.jpg",
+        angle: { ru: "Панорама люкса", en: "Suite Panorama", uz: "Lyuks panoramasi" },
+      },
+      {
+        url: "/images/terrace-view.jpg",
+        angle: { ru: "Вечерний вид на террасу", en: "Evening Terrace Angle", uz: "Kechki terrasa ko'rinishi" },
+      },
+      {
+        url: "/images/library-lounge.jpg",
+        angle: { ru: "Читальный салон этажом ниже", en: "Reading Lounge Below", uz: "O'qish zali" },
+      },
+    ],
+    highlights: {
+      ru: ["Студийная тишина -50 дБ", "Быстрый Wi-Fi без лимита", "Кофемашина и чайная карта", "Приоритет на террасе"],
+      en: ["Studio-Grade -50 dB Silence", "Unlimited Fast Wi-Fi", "Artisan Coffee Bar", "Terrace Priority Seating"],
+      uz: ["Studiya darajasidagi -50 dB sokinlik", "Cheksiz tezkor Wi-Fi", "Kofe bari", "Terrasada ustuvor joy"],
+    },
+  },
+  {
+    id: "room-terrace-family",
+    slug: "terrace-family-residence",
+    name: {
+      ru: "Семейная Резиденция у Террасы",
+      en: "Terrace Family Residence",
+      uz: "Terrasali Oilaviy Rezidensiya",
+    },
+    category: {
+      ru: "Для семьи • 48 дБ",
+      en: "Family Suite • 48 dB",
+      uz: "Oila uchun • 48 dB",
+    },
+    description: {
+      ru: "Двухкомнатный тёплый номер с отдельными спальными местами для детей, выходом на зелёную террасу и мгновенным расчётом по семейному тарифу.",
+      en: "Two-room warm residence with dedicated children's sleeping alcoves, direct rooftop terrace access, and transparent family pricing.",
+      uz: "Bolalar uchun alohida joylar, yashil terrasaga chiqish va oilaviy qulay narxlar bilan ikki xonali rezidensiya.",
+    },
+    adultHourlyRate: 28,
+    childHourlyRate: 11,
+    adultDailyRate: 165,
+    childDailyRate: 55,
+    maxGuests: 6,
+    soundproofDb: 48,
+    floor: 4,
+    sizeSqm: 64,
+    imageUrl: "/images/terrace-view.jpg",
+    galleryUrls: [
+      {
+        url: "/images/terrace-view.jpg",
+        angle: { ru: "Выход на террасу на закате", en: "Sunset Terrace Access", uz: "Quyosh botishidagi terrasa" },
+      },
+      {
+        url: "/images/room-suite.jpg",
+        angle: { ru: "Основная спальня", en: "Master Bedroom", uz: "Asosiy yotoqxona" },
+      },
+      {
+        url: "/images/hero-hotel.jpg",
+        angle: { ru: "Архитектурный фасад", en: "Architectural Exterior", uz: "Bino fasadi" },
+      },
+    ],
+    highlights: {
+      ru: ["Отдельный детский тариф", "Выход на панорамную террасу", "Шумоподавление -48 дБ", "Детские книги из библиотеки"],
+      en: ["Special Child Rate", "Direct Terrace Access", "-48 dB Soundproofing", "Curated Kids Books"],
+      uz: ["Bolalar uchun maxsus tarif", "Terrasaga to'g'ridan-to'g'ri chiqish", "-48 dB Shovqin himoyasi", "Bolalar kitoblari"],
+    },
+  },
+  {
+    id: "room-library-loft",
+    slug: "library-executive-loft",
+    name: {
+      ru: "Представительский Лофт у Библиотеки",
+      en: "Library Executive Loft",
+      uz: "Kutubxona Yonidagi Loft",
+    },
+    category: {
+      ru: "Премиум • 52 дБ",
+      en: "Executive • 52 dB",
+      uz: "Premiyum • 52 dB",
+    },
+    description: {
+      ru: "Максимум уединения для работы и отдыха: личный рабочий стол, гигабитный Wi-Fi, прямая дверь в книжную библиотеку и максимальная звукоизоляция.",
+      en: "Ultimate sanctuary for deep work and rest: ergonomic oak desk, gigabit Wi-Fi, direct access to our book library, and peak acoustic isolation.",
+      uz: "Ish va dam olish uchun mukammal sokinlik: gigabit Wi-Fi, kitob kutubxonasiga to'g'ridan-to'g'ri kirish va maksimal shovqin izolyatsiyasi.",
+    },
+    adultHourlyRate: 32,
+    childHourlyRate: 14,
+    adultDailyRate: 190,
+    childDailyRate: 70,
+    maxGuests: 4,
+    soundproofDb: 52,
+    floor: 3,
+    sizeSqm: 58,
+    imageUrl: "/images/library-lounge.jpg",
+    galleryUrls: [
+      {
+        url: "/images/library-lounge.jpg",
+        angle: { ru: "Приватная библиотека рядом", en: "Adjacent Private Library", uz: "Yonidagi shaxsiy kutubxona" },
+      },
+      {
+        url: "/images/room-suite.jpg",
+        angle: { ru: "Зона сна и отдыха", en: "Sleep & Lounge Zone", uz: "Dam olish zonasi" },
+      },
+      {
+        url: "/images/terrace-view.jpg",
+        angle: { ru: "Лаунж-терраса", en: "Rooftop Lounge", uz: "Tomdagi terrasa" },
+      },
+    ],
+    highlights: {
+      ru: ["Максимум тишины -52 дБ", "Выделенный канал Wi-Fi", "Персональный консьерж", "Ранний заезд по запросу"],
+      en: ["Peak Silence -52 dB", "Dedicated Wi-Fi Channel", "Personal Concierge", "Flexible Check-in"],
+      uz: ["Maksimal sokinlik -52 dB", "Alohida Wi-Fi kanali", "Shaxsiy konsyerj", "Erta kirish imkoniyati"],
+    },
+  },
+];
+
+export const MANAGERS_DATA: ManagerItem[] = [
+  {
+    id: "mgr-alina",
+    name: "Алина Каримова",
+    role: "admin",
+    title: {
+      ru: "Старший администратор и руководитель бронирования",
+      en: "Head Administrator & Reservations Lead",
+      uz: "Bosh administrator va bronlash rahbari",
+    },
+    phone: "+998 90 123-45-67",
+    languages: "RU • EN • UZ",
+    shift: {
+      ru: "Ежедневно • 08:00 – 20:00",
+      en: "Daily • 08:00 – 20:00",
+      uz: "Har kuni • 08:00 – 20:00",
+    },
+    bio: {
+      ru: "Встречает каждого гостя с теплом, оформляет скидку 15% на первый визит и подбирает идеальный тихий номер.",
+      en: "Welcomes every guest warmly, applies the 15% first-visit privilege, and curates your ideal quiet room.",
+      uz: "Har bir mehmonni samimiy kutib oladi, birinchi tashrif uchun 15% chegirma rasmiylashtiradi.",
+    },
+  },
+  {
+    id: "mgr-timur",
+    name: "Тимур Садыков",
+    role: "manager",
+    title: {
+      ru: "Менеджер-регистратор дневной смены",
+      en: "Day Shift Reservations Manager",
+      uz: "Kunduzgi smena menejer-registratori",
+    },
+    phone: "+998 90 234-56-78",
+    languages: "RU • EN",
+    shift: {
+      ru: "Пн–Сб • 09:00 – 21:00",
+      en: "Mon–Sat • 09:00 – 21:00",
+      uz: "Du–Sha • 09:00 – 21:00",
+    },
+    bio: {
+      ru: "Помогает с почасовым и посуточным расчётом, бронирует столики на террасе и в ближайших ресторанах.",
+      en: "Handles instant hourly/daily calculations and reserves tables on our terrace or partner restaurants.",
+      uz: "Soatlik va kunlik hisob-kitoblarda yordam beradi, terrasa va restoranlarda joy band qiladi.",
+    },
+  },
+  {
+    id: "mgr-madina",
+    name: "Мадина Юсупова",
+    role: "manager",
+    title: {
+      ru: "Ночной менеджер-регистратор и забота о гостях",
+      en: "Night Concierge & Guest Care Manager",
+      uz: "Tungi konsyerj va mehmonlar g'amxo'ri",
+    },
+    phone: "+998 90 345-67-89",
+    languages: "RU • UZ • EN",
+    shift: {
+      ru: "Ежедневно • 20:00 – 08:00",
+      en: "Daily • 20:00 – 08:00",
+      uz: "Har kuni • 20:00 – 08:00",
+    },
+    bio: {
+      ru: "Отвечает за ночное заселение 24/7, тишину в коридорах, библиотечный сервис и трансфер до караоке-клубов.",
+      en: "Manages 24/7 late check-ins, acoustic serenity, late-night library requests, and local nightlife tips.",
+      uz: "24/7 tungi joylashtirish, sokinlik nazorati va tungi kutubxona xizmatiga mas'ul.",
+    },
+  },
+];
+
+export const LIBRARY_BOOKS: BookItem[] = [
+  {
+    id: "bk-1",
+    title: "Монокль и Архитектура Тишины",
+    author: "Тайлер Брюле",
+    genre: { ru: "Дизайн и урбанистика", en: "Design & Living", uz: "Dizayn va shaharsozlik" },
+    language: "RU",
+    shelf: "A-1",
+    available: true,
+  },
+  {
+    id: "bk-2",
+    title: "The Kinfolk Home",
+    author: "Nathan Williams",
+    genre: { ru: "Эстетика интерьеров", en: "Interior Aesthetics", uz: "Interyer estetikasi" },
+    language: "EN",
+    shelf: "A-3",
+    available: true,
+  },
+  {
+    id: "bk-3",
+    title: "Искусство гостеприимства",
+    author: "Дэнни Мейер",
+    genre: { ru: "Сервис и философия", en: "Hospitality", uz: "Mehmondo'stlik san'ati" },
+    language: "RU",
+    shelf: "B-2",
+    available: true,
+  },
+  {
+    id: "bk-4",
+    title: "O'tkan Kunlar (Коллекционное издание)",
+    author: "Abdulla Qodiriy",
+    genre: { ru: "Классика", en: "Classic Literature", uz: "Mumtoz adabiyot" },
+    language: "UZ",
+    shelf: "C-1",
+    available: true,
+  },
+  {
+    id: "bk-5",
+    title: "Quiet: The Power of Introverts",
+    author: "Susan Cain",
+    genre: { ru: "Психология", en: "Psychology", uz: "Psixologiya" },
+    language: "EN",
+    shelf: "B-4",
+    available: true,
+  },
+  {
+    id: "bk-6",
+    title: "Маленький принц (Подарочное издание)",
+    author: "Антуан де Сент-Экзюпери",
+    genre: { ru: "Для всей семьи", en: "Family & Kids", uz: "Oila va bolalar uchun" },
+    language: "RU",
+    shelf: "D-1",
+    available: true,
+  },
+];
+
+export const NEARBY_PLACES: NearbyPlace[] = [
+  {
+    id: "np-1",
+    category: "restaurant",
+    name: "Terracotta Bistro & Wine",
+    walkMinutes: 2,
+    hours: "08:00 – 23:30",
+    description: {
+      ru: "Авторская кухня, завтраки и винная карта в 150 метрах от входа MidHotel.",
+      en: "Signature dining, artisan breakfasts, and curated wine cellar 150m from our lobby.",
+      uz: "MidHotel kirishidan 150 metr narida mualliflik oshxonasi va nonushtalar.",
+    },
+  },
+  {
+    id: "np-2",
+    category: "karaoke",
+    name: "Velvet Voice Karaoke Lounge",
+    walkMinutes: 4,
+    hours: "18:00 – 04:00",
+    description: {
+      ru: "Премиум караоке-комнаты с живым звуком и коктейльным баром — веселитесь рядом, а спите в полной тишине.",
+      en: "Private VIP karaoke suites with studio sound — party steps away, sleep in total silence back at MidHotel.",
+      uz: "VIP karaoke zallari — ko'ngilxushlik bir qadam narida, uyqu esa MidHotel'da to'liq sokinlikda.",
+    },
+  },
+  {
+    id: "np-3",
+    category: "entertainment",
+    name: "Central Promenade & Jazz Club",
+    walkMinutes: 5,
+    hours: "10:00 – 02:00",
+    description: {
+      ru: "Вечерний променад, бутики, арт-галерея и живой джаз по пятницам и субботам.",
+      en: "Evening promenade, boutiques, art gallery, and live jazz sessions every weekend.",
+      uz: "Kechki sayilgoh, butiklar, san'at galereyasi va jonli jazz musiqasi.",
+    },
+  },
+];
+
+export const INITIAL_BOOKINGS: BookingRecord[] = [
+  {
+    id: "bk-seed-1",
+    guestName: "Дамир Волков",
+    guestPhone: "+998 90 555-11-22",
+    guestEmail: "damir@example.com",
+    roomId: "room-acoustic-deluxe",
+    roomName: "Акустический Люкс «Кашемир»",
+    checkIn: "2026-12-18",
+    checkOut: "2026-12-20",
+    stayMode: "daily",
+    durationUnits: 2,
+    adultsCount: 2,
+    childrenCount: 1,
+    isFirstVisit: true,
+    discountPercent: 15,
+    baseTotal: 660,
+    finalTotal: 561,
+    status: "checked_in",
+    registrarName: "Алина Каримова",
+    registrarPhone: "+998 90 123-45-67",
+    createdAt: "2026-12-17T09:30:00Z",
+  },
+  {
+    id: "bk-seed-2",
+    guestName: "Елена Соколова",
+    guestPhone: "+998 90 777-33-44",
+    guestEmail: "elena@example.com",
+    roomId: "room-terrace-family",
+    roomName: "Семейная Резиденция у Террасы",
+    checkIn: "2026-12-21",
+    checkOut: "2026-12-24",
+    stayMode: "daily",
+    durationUnits: 3,
+    adultsCount: 2,
+    childrenCount: 2,
+    isFirstVisit: false,
+    discountPercent: 0,
+    baseTotal: 1320,
+    finalTotal: 1320,
+    status: "confirmed",
+    registrarName: "Тимур Садыков",
+    registrarPhone: "+998 90 234-56-78",
+    createdAt: "2026-12-17T10:15:00Z",
+  },
+  {
+    id: "bk-seed-3",
+    guestName: "Азиз Рахимов",
+    guestPhone: "+998 90 888-99-00",
+    guestEmail: "aziz@example.com",
+    roomId: "room-quiet-studio",
+    roomName: "Тихая Студия «Травертин»",
+    checkIn: "2026-12-17",
+    checkOut: "2026-12-18",
+    stayMode: "hourly",
+    durationUnits: 6,
+    adultsCount: 1,
+    childrenCount: 0,
+    isFirstVisit: true,
+    discountPercent: 15,
+    baseTotal: 108,
+    finalTotal: 91.8,
+    status: "checked_in",
+    registrarName: "Мадина Юсупова",
+    registrarPhone: "+998 90 345-67-89",
+    createdAt: "2026-12-17T11:00:00Z",
+  },
+];
+
+export const LOCATION_INFO = {
+  address: {
+    ru: "ул. Амира Темура, 48А, Центральный квартал",
+    en: "48A Amir Temur Avenue, Central Quarter",
+    uz: "Amir Temur ko'chasi, 48A, Markaziy mavze",
+  },
+  googleMapsUrl: "https://maps.google.com/?q=41.311081,69.240562",
+  yandexMapsUrl: "https://yandex.com/maps/?pt=69.240562,41.311081&z=16",
+  coordinates: "41.3111° N, 69.2406° E",
+};
