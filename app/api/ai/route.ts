@@ -72,32 +72,39 @@ export async function POST(request: Request) {
           },
         ];
 
-        const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
-            apiKey
-          )}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: buildSystemInstruction(lang) }],
-              },
-              contents,
-              generationConfig: {
-                temperature: 0.75,
-                maxOutputTokens: 450,
-              },
-            }),
-          }
-        );
+        const modelsToTry = ["gemini-flash-latest", "gemini-flash-lite-latest"];
 
-        if (geminiRes.ok) {
-          const data = await geminiRes.json();
-          const text =
-            data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          if (text) {
-            return NextResponse.json({ reply: text, provider: "gemini" });
+        for (const modelName of modelsToTry) {
+          const geminiRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(
+              apiKey
+            )}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{ text: buildSystemInstruction(lang) }],
+                },
+                contents,
+                generationConfig: {
+                  temperature: 0.75,
+                  maxOutputTokens: 450,
+                },
+              }),
+            }
+          );
+
+          if (geminiRes.ok) {
+            const data = await geminiRes.json();
+            const text =
+              data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (text) {
+              return NextResponse.json({
+                reply: text,
+                provider: `gemini:${modelName}`,
+              });
+            }
           }
         }
       } catch {
