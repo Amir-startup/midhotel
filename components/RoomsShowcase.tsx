@@ -49,14 +49,14 @@ export function RoomsShowcase({
   };
 
   return (
-    <section id="rooms" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#ebe3d5]/55">
+    <section id="rooms" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#eae2d3]/65 border-t border-[#dcb47a]/30">
       <div className="mx-auto max-w-7xl">
         <EditorialReveal className="max-w-3xl mb-14">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#344541] mb-3">
-            <Compass className="h-4 w-4 text-[#10e98e]" />
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#0b406f] mb-3">
+            <Compass className="h-4 w-4 text-[#dcb47a]" />
             <span>{t.eyebrow} • 3D Tour</span>
           </div>
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#282727] leading-[1.08] mb-5">
+          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#222325] leading-[1.08] mb-5">
             {t.title}
           </h2>
           <p className="text-base sm:text-lg text-[#5c554c] leading-relaxed">

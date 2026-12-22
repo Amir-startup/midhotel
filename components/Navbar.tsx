@@ -52,7 +52,7 @@ export function Navbar({ lang, setLang, totalGuests }: NavbarProps) {
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-7xl rounded-full border border-[#dfd3c0]/80 bg-[#f5f2ef]/88 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-[0_10px_35px_-15px_rgba(40,39,39,0.18)] flex items-center justify-between gap-4 relative"
+        className="mx-auto max-w-7xl rounded-full border border-[#dcb47a]/45 bg-[#f7f3ec]/90 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-[0_10px_35px_-15px_rgba(11,64,111,0.22)] flex items-center justify-between gap-4 relative"
       >
         {/* Brand */}
         <a href="#top" className="flex items-center gap-3 group shrink-0">
@@ -179,7 +179,7 @@ export function Navbar({ lang, setLang, totalGuests }: NavbarProps) {
             type="button"
             aria-label="Open menu"
             onClick={() => setMenuOpen((o) => !o)}
-            className="h-10 w-10 rounded-full bg-[#344541] text-[#f5f2ef] flex flex-col items-center justify-center gap-1.5 hover:bg-[#282727] transition-colors cursor-pointer shrink-0"
+            className="h-10 w-10 rounded-full bg-[#0b406f] text-[#f7f3ec] flex flex-col items-center justify-center gap-1.5 hover:bg-[#273b33] transition-colors cursor-pointer shrink-0"
           >
             {menuOpen ? (
               <X className="h-4 w-4" />

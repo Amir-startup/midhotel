@@ -17,7 +17,8 @@ import { TRANSLATIONS } from "@/lib/i18n";
 import { useBookingsStore } from "@/lib/store";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { Navbar } from "@/components/Navbar";
-import { EditorialReveal, ParallaxHeroMedia } from "@/components/Reveal";
+import { EditorialReveal } from "@/components/Reveal";
+import { CinematicHeroReel } from "@/components/CinematicHeroReel";
 import { RoomsShowcase } from "@/components/RoomsShowcase";
 import { BookingCalculator } from "@/components/BookingCalculator";
 import { ExperienceSections } from "@/components/ExperienceSections";
@@ -38,19 +39,12 @@ export default function HomePage() {
   const t = TRANSLATIONS[lang];
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#f5f2ef] text-[#282727]">
+    <div id="top" className="min-h-screen flex flex-col bg-[#f7f3ec] text-[#222325]">
       <Navbar lang={lang} setLang={setLang} totalGuests={totalGuestsCount} />
 
-      {/* Hero Section — Editorial Parallax inspired by thepopuphotel.com */}
-      <section className="relative min-h-[96vh] flex items-end pb-16 sm:pb-24 pt-32 px-4 sm:px-8 overflow-hidden">
-        <div className="absolute inset-0">
-          <ParallaxHeroMedia
-            src="/images/hero-hotel.jpg"
-            alt="MidHotel Warm Beige Travertine Facade"
-            className="h-full w-full"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#282727]/88 via-[#282727]/42 to-[#282727]/25" />
-        </div>
+      {/* Hero Section — Combined Sorrento Maritime & Vineyard Botanical Cinematic Film Reel */}
+      <section className="relative min-h-[96vh] flex items-end pb-16 sm:pb-24 pt-36 px-4 sm:px-8 overflow-hidden">
+        <CinematicHeroReel lang={lang} />
 
         <div className="relative z-10 mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
           <div className="lg:col-span-8 space-y-6">
@@ -58,9 +52,9 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-flex items-center gap-3 rounded-full bg-[#f5f2ef]/15 backdrop-blur-md border border-[#f5f2ef]/25 px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-[#f5f2ef]"
+              className="inline-flex items-center gap-3 rounded-full bg-[#0b406f]/70 backdrop-blur-md border border-[#dcb47a]/55 px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-[#f7f3ec]"
             >
-              <span className="h-2 w-2 rounded-full bg-[#10e98e]" />
+              <span className="h-2 w-2 rounded-full bg-[#dcb47a]" />
               {t.hero.badge}
             </motion.div>
 
@@ -68,18 +62,18 @@ export default function HomePage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-5xl sm:text-6xl lg:text-7xl font-medium text-[#f5f2ef] leading-[1.03] tracking-tight"
+              className="font-display text-5xl sm:text-6xl lg:text-7xl font-medium text-[#f7f3ec] leading-[1.03] tracking-tight"
             >
               {t.hero.title1}
               <br />
-              <span className="italic text-[#ebe3d5]">{t.hero.title2}</span>
+              <span className="italic text-[#dcb47a]">{t.hero.title2}</span>
             </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-2xl text-base sm:text-lg text-[#ebe3d5]/92 leading-relaxed"
+              className="max-w-2xl text-base sm:text-lg text-[#eae2d3]/95 leading-relaxed"
             >
               {t.hero.subtitle}
             </motion.p>
@@ -92,14 +86,14 @@ export default function HomePage() {
             >
               <a
                 href="#booking"
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#f5f2ef] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#282727] hover:bg-[#10e98e] transition-colors shadow-lg"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#dcb47a] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#222325] hover:bg-[#f7f3ec] transition-colors shadow-lg"
               >
                 {t.hero.ctaPrimary}
                 <ArrowRight className="h-4 w-4" />
               </a>
               <a
                 href="#rooms"
-                className="inline-flex items-center gap-2 rounded-full border border-[#f5f2ef]/45 bg-[#282727]/35 backdrop-blur-sm px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f5f2ef] hover:bg-[#f5f2ef]/15 transition-colors"
+                className="inline-flex items-center gap-2 rounded-full border border-[#dcb47a]/60 bg-[#0b406f]/45 backdrop-blur-sm px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#f7f3ec] hover:bg-[#0b406f]/75 transition-colors"
               >
                 {t.hero.ctaSecondary}
               </a>
@@ -111,20 +105,20 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.85, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-4 rounded-3xl bg-[#f5f2ef]/92 backdrop-blur-md border border-[#dfd3c0] p-6 shadow-2xl space-y-4"
+            className="lg:col-span-4 rounded-3xl bg-[#f7f3ec]/94 backdrop-blur-md border border-[#dcb47a]/55 p-6 shadow-2xl space-y-4"
           >
             <div className="flex items-center gap-3.5">
               <img
                 src="/images/midhotel-logo.jpg"
                 alt="MidHotel Logo"
-                className="h-14 w-14 rounded-2xl object-cover border border-[#b89b72]/50"
+                className="h-14 w-14 rounded-2xl object-cover border border-[#dcb47a]"
               />
               <div>
-                <div className="text-[11px] uppercase tracking-[0.2em] text-[#7a6b58]">
+                <div className="text-[11px] uppercase tracking-[0.2em] text-[#0b406f] font-semibold">
                   {t.hero.totalGuestsLabel}
                 </div>
                 <div className="flex items-baseline gap-2 mt-0.5">
-                  <span className="font-display text-4xl font-semibold text-[#344541]">
+                  <span className="font-display text-4xl font-semibold text-[#273b33]">
                     {totalGuestsCount}
                   </span>
                   <span className="text-xs text-[#5c554c]">
@@ -134,22 +128,22 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#dfd3c0] text-center">
-              <div className="rounded-xl bg-[#ebe3d5]/80 p-2.5">
-                <VolumeX className="h-4 w-4 mx-auto text-[#344541] mb-1" />
-                <div className="text-[10px] font-semibold text-[#282727]">
+            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#ddd2be] text-center">
+              <div className="rounded-xl bg-[#eae2d3]/90 p-2.5">
+                <VolumeX className="h-4 w-4 mx-auto text-[#0b406f] mb-1" />
+                <div className="text-[10px] font-semibold text-[#222325]">
                   {t.hero.soundproofStat}
                 </div>
               </div>
-              <div className="rounded-xl bg-[#ebe3d5]/80 p-2.5">
-                <Wifi className="h-4 w-4 mx-auto text-[#344541] mb-1" />
-                <div className="text-[10px] font-semibold text-[#282727]">
+              <div className="rounded-xl bg-[#eae2d3]/90 p-2.5">
+                <Wifi className="h-4 w-4 mx-auto text-[#273b33] mb-1" />
+                <div className="text-[10px] font-semibold text-[#222325]">
                   {t.hero.wifiStat}
                 </div>
               </div>
-              <div className="rounded-xl bg-[#ebe3d5]/80 p-2.5">
-                <Sparkles className="h-4 w-4 mx-auto text-[#344541] mb-1" />
-                <div className="text-[10px] font-semibold text-[#282727]">
+              <div className="rounded-xl bg-[#eae2d3]/90 p-2.5">
+                <Sparkles className="h-4 w-4 mx-auto text-[#b56b4e] mb-1" />
+                <div className="text-[10px] font-semibold text-[#222325]">
                   {t.hero.discountStat}
                 </div>
               </div>
@@ -158,66 +152,108 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Infinite Editorial Marquee */}
-      <div className="bg-[#344541] text-[#ebe3d5] py-4 overflow-hidden border-y border-[#282727]/20">
+      {/* Deep Maritime Blue & Gold Marquee */}
+      <div className="bg-[#0b406f] text-[#f7f3ec] py-4 overflow-hidden border-y border-[#dcb47a]/40">
         <div className="animate-marquee flex items-center gap-10 whitespace-nowrap">
           {[...t.marquee, ...t.marquee].map((item, idx) => (
             <span
               key={idx}
               className="inline-flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.22em]"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10e98e]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#dcb47a]" />
               {item}
             </span>
           ))}
         </div>
       </div>
 
-      {/* About & Promises Section */}
-      <section id="about" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f5f2ef]">
-        <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <EditorialReveal className="lg:col-span-6 space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#344541]">
-              {t.about.eyebrow}
-            </p>
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#282727] leading-[1.06]">
-              {t.about.title}
-            </h2>
-            <p className="text-base sm:text-lg text-[#5c554c] leading-relaxed">
-              {t.about.p1}
-            </p>
-            <p className="text-base text-[#5c554c] leading-relaxed">
-              {t.about.p2}
-            </p>
-          </EditorialReveal>
-
-          <div className="lg:col-span-6 space-y-4">
-            <EditorialReveal>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[#7a6b58] mb-4">
-                {t.about.promisesTitle}
-              </h3>
+      {/* About & Asymmetric Vineyard-Style Estate Mosaic */}
+      <section id="about" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f7f3ec]">
+        <div className="mx-auto max-w-7xl space-y-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <EditorialReveal className="lg:col-span-6 space-y-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#0b406f]">
+                {t.about.eyebrow}
+              </p>
+              <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#222325] leading-[1.06]">
+                {t.about.title}
+              </h2>
+              <p className="text-base sm:text-lg text-[#5c554c] leading-relaxed">
+                {t.about.p1}
+              </p>
+              <p className="text-base text-[#5c554c] leading-relaxed">
+                {t.about.p2}
+              </p>
             </EditorialReveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {t.about.promises.map((promise, idx) => (
-                <EditorialReveal
-                  key={promise.title}
-                  delay={idx * 0.07}
-                  className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6 hover:border-[#b89b72] transition-colors"
-                >
-                  <div className="font-display text-2xl font-semibold text-[#282727] mb-2">
-                    {promise.title}
-                  </div>
-                  <p className="text-sm text-[#5c554c] leading-relaxed">
-                    {promise.desc}
-                  </p>
-                </EditorialReveal>
-              ))}
+
+            <div className="lg:col-span-6 space-y-4">
+              <EditorialReveal>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[#273b33] mb-4">
+                  {t.about.promisesTitle}
+                </h3>
+              </EditorialReveal>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {t.about.promises.map((promise, idx) => (
+                  <EditorialReveal
+                    key={promise.title}
+                    delay={idx * 0.07}
+                    className="rounded-3xl bg-[#faf7f2] border border-[#dcb47a]/40 p-6 hover:border-[#0b406f]/50 transition-colors"
+                  >
+                    <div className="font-display text-2xl font-semibold text-[#222325] mb-2">
+                      {promise.title}
+                    </div>
+                    <p className="text-sm text-[#5c554c] leading-relaxed">
+                      {promise.desc}
+                    </p>
+                  </EditorialReveal>
+                ))}
+              </div>
             </div>
+          </div>
+
+          {/* Asymmetric Architectural Editorial Mosaic (Sorrento + Vineyard aesthetic) */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+            <EditorialReveal className="md:col-span-7 relative overflow-hidden rounded-3xl border border-[#dcb47a]/40 h-80 sm:h-96 group">
+              <img
+                src="/images/room-garden-villa.jpg"
+                alt="MidHotel Olive Courtyard"
+                className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#16202a]/70 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-6 text-[#f7f3ec]">
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#dcb47a] block">
+                  The Vineyard Inspiration
+                </span>
+                <span className="font-display text-2xl font-medium">
+                  Оливковый сад и приватные виллы
+                </span>
+              </div>
+            </EditorialReveal>
+
+            <EditorialReveal
+              delay={0.12}
+              className="md:col-span-5 relative overflow-hidden rounded-3xl border border-[#dcb47a]/40 h-80 sm:h-96 group"
+            >
+              <img
+                src="/images/room-courtyard.jpg"
+                alt="Sorrento Limestone Suite"
+                className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#16202a]/70 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-6 text-[#f7f3ec]">
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#dcb47a] block">
+                  Hotel du Tasso Inspiration
+                </span>
+                <span className="font-display text-2xl font-medium">
+                  Арочная архитектура и тишина
+                </span>
+              </div>
+            </EditorialReveal>
           </div>
         </div>
       </section>
 
-      {/* Multi-Angle Rooms Showcase */}
+      {/* Multi-Angle 3D Rooms Showcase (6 Distinct Rooms with Unique Photos) */}
       <RoomsShowcase
         lang={lang}
         selectedRoomId={selectedRoom.id}
@@ -233,40 +269,40 @@ export default function HomePage() {
         onCreateBooking={addBooking}
       />
 
-      {/* Library, Terrace, Nearby Restaurants/Karaoke, Location & Managers */}
+      {/* Library, Terrace, Nearby Restaurants/Karaoke/Spa, Location & Managers */}
       <ExperienceSections lang={lang} />
 
       {/* Editorial Footer */}
-      <footer className="bg-[#282727] text-[#ebe3d5] py-14 px-4 sm:px-8">
+      <footer className="bg-[#0b406f] text-[#eae2d3] py-14 px-4 sm:px-8 border-t border-[#dcb47a]/40">
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-8">
           <div className="flex items-center gap-4">
             <img
               src="/images/midhotel-logo.jpg"
               alt="MidHotel Avatar"
-              className="h-14 w-14 rounded-2xl object-cover border border-[#b89b72]/50"
+              className="h-14 w-14 rounded-2xl object-cover border border-[#dcb47a]"
             />
             <div>
-              <div className="font-display text-2xl font-semibold text-[#f5f2ef]">
+              <div className="font-display text-2xl font-semibold text-[#f7f3ec]">
                 MidHotel
               </div>
-              <div className="text-xs text-[#ebe3d5]/70">
-                Warm Beige Sanctuary • Soundproof Rooms • Free 1 Gbps Wi-Fi
+              <div className="text-xs text-[#eae2d3]/80">
+                Sorrento Quiet Luxury × Vineyard Estate • Soundproof Rooms • 1 Gbps Wi-Fi
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f2ef]/10 px-3.5 py-1.5">
-              <Database className="h-3.5 w-3.5 text-[#10e98e]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f7f3ec]/12 px-3.5 py-1.5">
+              <Database className="h-3.5 w-3.5 text-[#dcb47a]" />
               {isSupabaseConfigured ? "Supabase Live" : "Supabase"}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f2ef]/10 px-3.5 py-1.5">
-              <Users className="h-3.5 w-3.5 text-[#10e98e]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f7f3ec]/12 px-3.5 py-1.5">
+              <Users className="h-3.5 w-3.5 text-[#dcb47a]" />
               {totalGuestsCount} Guests
             </span>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#344541] px-4 py-2 font-semibold text-[#f5f2ef] hover:bg-[#10e98e] hover:text-[#282727] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#dcb47a] px-4 py-2 font-semibold text-[#222325] hover:bg-[#f7f3ec] transition-colors"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               {t.nav.admin}

@@ -34,7 +34,7 @@ export default function RootLayout({
       lang="ru"
       className={`${plusJakarta.variable} ${cormorant.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#f5f2ef] text-[#282727] selection:bg-[#344541] selection:text-[#f5f2ef]">
+      <body className="min-h-full flex flex-col bg-[#f7f3ec] text-[#222325] selection:bg-[#0b406f] selection:text-[#f7f3ec]">
         {children}
       </body>
     </html>

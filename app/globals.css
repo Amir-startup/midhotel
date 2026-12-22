@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg-cream: #f5f2ef;
-  --bg-beige: #ebe3d5;
-  --bg-sand: #dfd3c0;
-  --sage-deep: #344541;
-  --charcoal: #282727;
-  --bronze: #b89b72;
-  --mint-pop: #10e98e;
+  /* Combined Hotel du Tasso Sorrento + The Vineyard Cape Town + MidHotel Beige */
+  --bg-porcelain: #f7f3ec;
+  --bg-sand: #eae2d3;
+  --bg-stone: #ddd2be;
+  --maritime-blue: #0b406f;
+  --estate-olive: #273b33;
+  --sorrento-gold: #dcb47a;
+  --terracotta: #b56b4e;
+  --ink-charcoal: #222325;
 }
 
 @theme inline {
@@ -20,8 +22,8 @@ html {
 }
 
 body {
-  background-color: var(--bg-cream);
-  color: var(--charcoal);
+  background-color: var(--bg-porcelain);
+  color: var(--ink-charcoal);
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: hidden;
 }
@@ -42,9 +44,25 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 34s linear infinite;
+  animation: marquee-scroll 36s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+@keyframes film-ken-burns {
+  0% {
+    transform: scale(1) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(1%, 0.5%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: film-ken-burns 18s ease-in-out infinite alternate;
 }

@@ -128,7 +128,7 @@ export const ROOMS_DATA: RoomItem[] = [
     slug: "acoustic-deluxe-suite",
     name: {
       ru: "Акустический Люкс «Кашемир»",
-      en: "Cashmere Acoustic Suite",
+      en: "Cashmere Fluted Suite",
       uz: "Kashmir Akustik Lyuks",
     },
     category: {
@@ -137,9 +137,9 @@ export const ROOMS_DATA: RoomItem[] = [
       uz: "50 dB Shovqindan himoya",
     },
     description: {
-      ru: "Просторный номер с мягкими панелями из дуба и бука, абсолютной тишиной даже при оживлённой улице рядом и отдельной зоной отдыха.",
-      en: "Spacious suite wrapped in pale oak acoustic panels, offering complete silence from the lively street outside and a private lounge corner.",
-      uz: "Och eman akustik panellari bilan qoplangan keng lyuks xona — tashqaridagi gavjum ko'chadan to'liq sokinlik.",
+      ru: "Рифлёный травертин, струящийся натуральный лён и абсолютная тишина -50 дБ даже в центре оживлённого квартала.",
+      en: "Fluted travertine walls, billowing sheer linen, and -50 dB acoustic calm right in the lively central quarter.",
+      uz: "Travertin devorlar, tabiiy zig'ir pardalar va markazda -50 dB to'liq sokinlik.",
     },
     adultHourlyRate: 24,
     childHourlyRate: 12,
@@ -149,19 +149,19 @@ export const ROOMS_DATA: RoomItem[] = [
     soundproofDb: 50,
     floor: 3,
     sizeSqm: 48,
-    imageUrl: "/images/room-suite.jpg",
+    imageUrl: "/images/room-cashmere.jpg",
     galleryUrls: [
       {
-        url: "/images/room-suite.jpg",
-        angle: { ru: "Панорама люкса", en: "Suite Panorama", uz: "Lyuks panoramasi" },
+        url: "/images/room-cashmere.jpg",
+        angle: { ru: "Рифлёный травертин и кровать", en: "Fluted Travertine & Bed", uz: "Travertin va yotoq" },
+      },
+      {
+        url: "/images/room-courtyard.jpg",
+        angle: { ru: "Каменная ванная у арки", en: "Limestone Bath Alcove", uz: "Tosh vanna zonasi" },
       },
       {
         url: "/images/terrace-view.jpg",
         angle: { ru: "Вечерний вид на террасу", en: "Evening Terrace Angle", uz: "Kechki terrasa ko'rinishi" },
-      },
-      {
-        url: "/images/library-lounge.jpg",
-        angle: { ru: "Читальный салон этажом ниже", en: "Reading Lounge Below", uz: "O'qish zali" },
       },
     ],
     highlights: {
@@ -171,10 +171,151 @@ export const ROOMS_DATA: RoomItem[] = [
     },
   },
   {
-    id: "room-terrace-family",
+    id: "room-garden-villa",
+    slug: "olive-garden-villa",
+    name: {
+      ru: "Садовая Вилла «Олива»",
+      en: "Olive Garden Villa Suite",
+      uz: "Zaytun Bog'i Villasi",
+    },
+    category: {
+      ru: "Сад • Тишина 48 дБ",
+      en: "Garden • 48 dB Quiet",
+      uz: "Bog' • 48 dB Sokinlik",
+    },
+    description: {
+      ru: "Вдохновлено The Vineyard: французские двери выходят прямо в тихий оливковый двор, кровать с дубовым балдахином и тёплый терракотовый пол.",
+      en: "Inspired by The Vineyard: French doors opening into a sunlit olive courtyard, oak canopy bed, and warm terracotta stone.",
+      uz: "The Vineyard ilhomi bilan: quyoshli zaytun hovlisiga ochiladigan eshiklar va eman karavot.",
+    },
+    adultHourlyRate: 28,
+    childHourlyRate: 11,
+    adultDailyRate: 165,
+    childDailyRate: 55,
+    maxGuests: 5,
+    soundproofDb: 48,
+    floor: 1,
+    sizeSqm: 62,
+    imageUrl: "/images/room-garden-villa.jpg",
+    galleryUrls: [
+      {
+        url: "/images/room-garden-villa.jpg",
+        angle: { ru: "Выход в оливковый сад", en: "Olive Courtyard Doors", uz: "Zaytun hovlisiga chiqish" },
+      },
+      {
+        url: "/images/spa-center.jpg",
+        angle: { ru: "Прямой проход в спа-зону", en: "Direct Spa Access", uz: "Spa zonasiga kirish" },
+      },
+      {
+        url: "/images/hero-hotel.jpg",
+        angle: { ru: "Садовый фасад отеля", en: "Garden Facade View", uz: "Bog' fasadi" },
+      },
+    ],
+    highlights: {
+      ru: ["Собственный выход в сад", "Отдельный детский тариф", "Шумоподавление -48 дБ", "Быстрый Wi-Fi 1 Гбит/с"],
+      en: ["Private Garden Access", "Special Child Rate", "-48 dB Soundproofing", "1 Gbps Free Wi-Fi"],
+      uz: ["Shaxsiy bog' chiqishi", "Bolalar uchun maxsus tarif", "-48 dB Shovqin himoyasi", "Bepul 1 Gbit/s Wi-Fi"],
+    },
+  },
+  {
+    id: "room-penthouse",
+    slug: "sorrento-sky-penthouse",
+    name: {
+      ru: "Пентхаус «Панорама Сорренто»",
+      en: "Sorrento Sky Penthouse",
+      uz: "Sorrento Sky Pentxaus",
+    },
+    category: {
+      ru: "Премиум • 52 дБ",
+      en: "Penthouse • 52 dB",
+      uz: "Pentxaus • 52 dB",
+    },
+    description: {
+      ru: "Верхний этаж с деревянными балками, камином из травертина, диваном букли и панорамными окнами на золотой закат.",
+      en: "Top-floor sanctuary with vaulted oak beams, carved travertine fireplace, curved bouclé lounge, and twilight skyline views.",
+      uz: "Yuqori qavatda eman to'sinlar, travertin kamin va quyosh botishi manzarali keng pentxaus.",
+    },
+    adultHourlyRate: 35,
+    childHourlyRate: 15,
+    adultDailyRate: 210,
+    childDailyRate: 75,
+    maxGuests: 6,
+    soundproofDb: 52,
+    floor: 5,
+    sizeSqm: 78,
+    imageUrl: "/images/room-penthouse.jpg",
+    galleryUrls: [
+      {
+        url: "/images/room-penthouse.jpg",
+        angle: { ru: "Гостиная с камином", en: "Fireplace & Skyline", uz: "Kaminli mehmonxona" },
+      },
+      {
+        url: "/images/terrace-view.jpg",
+        angle: { ru: "Частная терраса на крыше", en: "Private Rooftop Terrace", uz: "Shaxsiy terrasa" },
+      },
+      {
+        url: "/images/room-cashmere.jpg",
+        angle: { ru: "Спальная зона люкса", en: "Master Suite Wing", uz: "Asosiy yotoqxona" },
+      },
+    ],
+    highlights: {
+      ru: ["Максимум тишины -52 дБ", "Камин и панорама заката", "Выделенный канал Wi-Fi", "Персональный консьерж"],
+      en: ["Peak Silence -52 dB", "Travertine Fireplace", "Dedicated Wi-Fi Channel", "Personal Concierge"],
+      uz: ["Maksimal sokinlik -52 dB", "Travertin kamin", "Alohida Wi-Fi kanali", "Shaxsiy konsyerj"],
+    },
+  },
+  {
+    id: "room-courtyard-bath",
+    slug: "limestone-arch-suite",
+    name: {
+      ru: "Арочный Люкс с Ванной «Тассо»",
+      en: "Tasso Limestone Arch Suite",
+      uz: "Tasso Arka Lyuks",
+    },
+    category: {
+      ru: "Спа-люкс • 49 дБ",
+      en: "Spa Suite • 49 dB",
+      uz: "Spa lyuks • 49 dB",
+    },
+    description: {
+      ru: "Вдохновлено Hotel du Tasso: скульптурная ванна из светлого известняка у солнечного арочного окна и спальня в тонах слоновой кости.",
+      en: "Inspired by Hotel du Tasso: sculpted limestone soaking tub beside a sunlit arched courtyard window and ivory linen bedroom.",
+      uz: "Hotel du Tasso uslubida: quyoshli arka deraza yonidagi ohaktosh vanna va fil suyagi rangidagi yotoqxona.",
+    },
+    adultHourlyRate: 26,
+    childHourlyRate: 12,
+    adultDailyRate: 150,
+    childDailyRate: 60,
+    maxGuests: 4,
+    soundproofDb: 49,
+    floor: 3,
+    sizeSqm: 54,
+    imageUrl: "/images/room-courtyard.jpg",
+    galleryUrls: [
+      {
+        url: "/images/room-courtyard.jpg",
+        angle: { ru: "Ванна у арочного окна", en: "Arched Window Bath", uz: "Arka deraza yonida vanna" },
+      },
+      {
+        url: "/images/library-lounge.jpg",
+        angle: { ru: "Тихая библиотека рядом", en: "Quiet Library Nearby", uz: "Yaqinidagi kutubxona" },
+      },
+      {
+        url: "/images/spa-center.jpg",
+        angle: { ru: "Спа-комплимент гостям", en: "Thermal Spa Access", uz: "Termal spa" },
+      },
+    ],
+    highlights: {
+      ru: ["Скульптурная каменная ванна", "Шумоизоляция -49 дБ", "Быстрый Wi-Fi 1 Гбит/с", "Спа-халаты и ароматерапия"],
+      en: ["Sculpted Limestone Tub", "-49 dB Soundproofing", "1 Gbps Free Wi-Fi", "Aromatherapy Amenities"],
+      uz: ["Tosh vanna", "-49 dB Shovqin izolyatsiyasi", "Bepul 1 Gbit/s Wi-Fi", "Aromaterapiya"],
+    },
+  },
+  {
+    id: "room-terrace-sky",
     slug: "terrace-family-residence",
     name: {
-      ru: "Семейная Резиденция у Террасы",
+      ru: "Семейный Сьют у Террасы",
       en: "Terrace Family Residence",
       uz: "Terrasali Oilaviy Rezidensiya",
     },
@@ -184,18 +325,18 @@ export const ROOMS_DATA: RoomItem[] = [
       uz: "Oila uchun • 48 dB",
     },
     description: {
-      ru: "Двухкомнатный тёплый номер с отдельными спальными местами для детей, выходом на зелёную террасу и мгновенным расчётом по семейному тарифу.",
-      en: "Two-room warm residence with dedicated children's sleeping alcoves, direct rooftop terrace access, and transparent family pricing.",
-      uz: "Bolalar uchun alohida joylar, yashil terrasaga chiqish va oilaviy qulay narxlar bilan ikki xonali rezidensiya.",
+      ru: "Двухкомнатный светлый номер с прямым выходом на зелёную террасу, отдельным детским тарифом и библиотекой в двух шагах.",
+      en: "Two-room sunlit residence with direct rooftop terrace access, dedicated child pricing, and the book library steps away.",
+      uz: "Terrasaga to'g'ridan-to'g'ri chiqish, bolalar uchun qulay tarif va kutubxona yaqinidagi ikki xonali rezidensiya.",
     },
-    adultHourlyRate: 28,
-    childHourlyRate: 11,
-    adultDailyRate: 165,
-    childDailyRate: 55,
+    adultHourlyRate: 25,
+    childHourlyRate: 10,
+    adultDailyRate: 145,
+    childDailyRate: 50,
     maxGuests: 6,
     soundproofDb: 48,
     floor: 4,
-    sizeSqm: 64,
+    sizeSqm: 60,
     imageUrl: "/images/terrace-view.jpg",
     galleryUrls: [
       {
@@ -203,65 +344,18 @@ export const ROOMS_DATA: RoomItem[] = [
         angle: { ru: "Выход на террасу на закате", en: "Sunset Terrace Access", uz: "Quyosh botishidagi terrasa" },
       },
       {
-        url: "/images/room-suite.jpg",
-        angle: { ru: "Основная спальня", en: "Master Bedroom", uz: "Asosiy yotoqxona" },
+        url: "/images/room-garden-villa.jpg",
+        angle: { ru: "Семейная спальня", en: "Family Bedroom", uz: "Oilaviy yotoqxona" },
       },
       {
-        url: "/images/hero-hotel.jpg",
-        angle: { ru: "Архитектурный фасад", en: "Architectural Exterior", uz: "Bino fasadi" },
+        url: "/images/room-suite.jpg",
+        angle: { ru: "Детская зона отдыха", en: "Lounge Alcove", uz: "Dam olish zonasi" },
       },
     ],
     highlights: {
       ru: ["Отдельный детский тариф", "Выход на панорамную террасу", "Шумоподавление -48 дБ", "Детские книги из библиотеки"],
       en: ["Special Child Rate", "Direct Terrace Access", "-48 dB Soundproofing", "Curated Kids Books"],
       uz: ["Bolalar uchun maxsus tarif", "Terrasaga to'g'ridan-to'g'ri chiqish", "-48 dB Shovqin himoyasi", "Bolalar kitoblari"],
-    },
-  },
-  {
-    id: "room-library-loft",
-    slug: "library-executive-loft",
-    name: {
-      ru: "Представительский Лофт у Библиотеки",
-      en: "Library Executive Loft",
-      uz: "Kutubxona Yonidagi Loft",
-    },
-    category: {
-      ru: "Премиум • 52 дБ",
-      en: "Executive • 52 dB",
-      uz: "Premiyum • 52 dB",
-    },
-    description: {
-      ru: "Максимум уединения для работы и отдыха: личный рабочий стол, гигабитный Wi-Fi, прямая дверь в книжную библиотеку и максимальная звукоизоляция.",
-      en: "Ultimate sanctuary for deep work and rest: ergonomic oak desk, gigabit Wi-Fi, direct access to our book library, and peak acoustic isolation.",
-      uz: "Ish va dam olish uchun mukammal sokinlik: gigabit Wi-Fi, kitob kutubxonasiga to'g'ridan-to'g'ri kirish va maksimal shovqin izolyatsiyasi.",
-    },
-    adultHourlyRate: 32,
-    childHourlyRate: 14,
-    adultDailyRate: 190,
-    childDailyRate: 70,
-    maxGuests: 4,
-    soundproofDb: 52,
-    floor: 3,
-    sizeSqm: 58,
-    imageUrl: "/images/library-lounge.jpg",
-    galleryUrls: [
-      {
-        url: "/images/library-lounge.jpg",
-        angle: { ru: "Приватная библиотека рядом", en: "Adjacent Private Library", uz: "Yonidagi shaxsiy kutubxona" },
-      },
-      {
-        url: "/images/room-suite.jpg",
-        angle: { ru: "Зона сна и отдыха", en: "Sleep & Lounge Zone", uz: "Dam olish zonasi" },
-      },
-      {
-        url: "/images/terrace-view.jpg",
-        angle: { ru: "Лаунж-терраса", en: "Rooftop Lounge", uz: "Tomdagi terrasa" },
-      },
-    ],
-    highlights: {
-      ru: ["Максимум тишины -52 дБ", "Выделенный канал Wi-Fi", "Персональный консьерж", "Ранний заезд по запросу"],
-      en: ["Peak Silence -52 dB", "Dedicated Wi-Fi Channel", "Personal Concierge", "Flexible Check-in"],
-      uz: ["Maksimal sokinlik -52 dB", "Alohida Wi-Fi kanali", "Shaxsiy konsyerj", "Erta kirish imkoniyati"],
     },
   },
 ];
