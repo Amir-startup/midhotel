@@ -45,6 +45,7 @@ export default function HomePage() {
         setLang={setLang}
         totalGuests={totalGuestsCount}
         onQuickSelectRoom={(room) => setSelectedRoom(room)}
+        onQuickBook={addBooking}
       />
 
       {/* Hero Section — Golden Diamond × Sorrento × Vineyard Cinematic Film Reel */}

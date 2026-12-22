@@ -15,8 +15,18 @@ import {
   ArrowUpRight,
   VolumeX,
   Calendar as CalendarIcon,
+  Minus,
+  Plus,
+  CheckCircle2,
 } from "lucide-react";
-import { NEARBY_PLACES, ROOMS_DATA, type Language, type RoomItem } from "@/lib/data";
+import {
+  FIRST_VISIT_DISCOUNT_PERCENT,
+  NEARBY_PLACES,
+  ROOMS_DATA,
+  type BookingRecord,
+  type Language,
+  type RoomItem,
+} from "@/lib/data";
 import { TRANSLATIONS } from "@/lib/i18n";
 
 interface NavbarProps {
@@ -24,13 +34,26 @@ interface NavbarProps {
   setLang: (lang: Language) => void;
   totalGuests: number;
   onQuickSelectRoom?: (room: RoomItem) => void;
+  onQuickBook?: (
+    booking: Omit<BookingRecord, "id" | "createdAt">
+  ) => Promise<BookingRecord>;
 }
+
+const QUICK_DAYS = Array.from({ length: 14 }, (_, i) => {
+  const day = 22 + i;
+  if (day <= 31) {
+    return { iso: `2026-12-${String(day).padStart(2, "0")}`, label: String(day), m: "DEC" };
+  }
+  const jan = day - 31;
+  return { iso: `2027-01-${String(jan).padStart(2, "0")}`, label: String(jan), m: "JAN" };
+});
 
 export function Navbar({
   lang,
   setLang,
   totalGuests,
   onQuickSelectRoom,
+  onQuickBook,
 }: NavbarProps) {
   const t = TRANSLATIONS[lang].nav;
   const langs: Language[] = ["ru", "en", "uz"];
@@ -39,8 +62,65 @@ export function Navbar({
     null | "rooms" | "nearby" | "book"
   >(null);
 
+  // Quick hover-calendar booking state
+  const [quickRoomId, setQuickRoomId] = useState(ROOMS_DATA[0].id);
   const [quickCheckIn, setQuickCheckIn] = useState("2026-12-22");
   const [quickCheckOut, setQuickCheckOut] = useState("2026-12-24");
+  const [quickAdults, setQuickAdults] = useState(2);
+  const [quickChildren, setQuickChildren] = useState(0);
+  const [quickName, setQuickName] = useState("");
+  const [quickPhone, setQuickPhone] = useState("");
+  const [quickBooked, setQuickBooked] = useState(false);
+  const [quickBusy, setQuickBusy] = useState(false);
+
+  const quickRoom =
+    ROOMS_DATA.find((r) => r.id === quickRoomId) ?? ROOMS_DATA[0];
+  const quickDays = Math.max(
+    1,
+    Math.round(
+      (new Date(quickCheckOut).getTime() - new Date(quickCheckIn).getTime()) /
+        (1000 * 60 * 60 * 24)
+    ) || 1
+  );
+  const quickBase =
+    (quickAdults * quickRoom.adultDailyRate +
+      quickChildren * quickRoom.childDailyRate) *
+    quickDays;
+  const quickFinal =
+    quickBase * (1 - FIRST_VISIT_DISCOUNT_PERCENT / 100);
+
+  const handleQuickSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickName.trim() || !quickPhone.trim() || !onQuickBook) return;
+    setQuickBusy(true);
+    try {
+      await onQuickBook({
+        guestName: quickName.trim(),
+        guestPhone: quickPhone.trim(),
+        guestEmail: "",
+        roomId: quickRoom.id,
+        roomName: quickRoom.name[lang],
+        checkIn: quickCheckIn,
+        checkOut: quickCheckOut,
+        stayMode: "daily",
+        durationUnits: quickDays,
+        adultsCount: quickAdults,
+        childrenCount: quickChildren,
+        isFirstVisit: true,
+        discountPercent: FIRST_VISIT_DISCOUNT_PERCENT,
+        baseTotal: quickBase,
+        finalTotal: Number(quickFinal.toFixed(2)),
+        status: "confirmed",
+        registrarName: "MidHotel Direct",
+        registrarPhone: "+998 90 123-45-67",
+      });
+      setQuickBooked(true);
+      setQuickName("");
+      setQuickPhone("");
+    } finally {
+      setQuickBusy(false);
+    }
+  };
 
   const menuLinks = [
     { href: "#about", label: t.about },
@@ -105,53 +185,55 @@ export function Navbar({
             <AnimatePresence>
               {activeHover === "rooms" && (
                 <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.97 }}
                   transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[580px] rounded-3xl border border-[#d4af37]/45 bg-[#faf7f0]/98 backdrop-blur-xl p-5 shadow-[0_30px_70px_-20px_rgba(28,24,19,0.38)] z-50"
+                  className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50"
                 >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a8842a]">
-                      {lang === "ru"
-                        ? "Уникальные номера и 3D-тур"
-                        : "Unique Suites & 3D Tour"}
-                    </span>
-                    <span className="text-[10px] text-[#5c554c]">
-                      {ROOMS_DATA.length} suites
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
-                    {ROOMS_DATA.slice(0, 4).map((room) => (
-                      <a
-                        key={room.id}
-                        href="#rooms"
-                        onClick={() => {
-                          onQuickSelectRoom?.(room);
-                          setActiveHover(null);
-                        }}
-                        className="group/item relative overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#f2ead9] h-28 flex items-end p-3"
-                      >
-                        <img
-                          src={room.imageUrl}
-                          alt={room.name[lang]}
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/item:scale-110"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#1c1813]/88 via-[#1c1813]/30 to-transparent" />
-                        <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#faf7f0]/90 px-2 py-0.5 text-[10px] font-semibold text-[#1c1813]">
-                          <VolumeX className="h-3 w-3 text-[#a8842a]" />
-                          -{room.soundproofDb} dB
-                        </span>
-                        <div className="relative z-10 text-left">
-                          <div className="text-xs font-semibold text-[#faf7f0] leading-tight">
-                            {room.name[lang]}
+                  <div className="w-[580px] rounded-3xl border border-[#d4af37]/45 bg-[#faf7f0]/98 backdrop-blur-xl p-5 shadow-[0_30px_70px_-20px_rgba(28,24,19,0.38)]">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a8842a]">
+                        {lang === "ru"
+                          ? "Уникальные номера и 3D-тур"
+                          : "Unique Suites & 3D Tour"}
+                      </span>
+                      <span className="text-[10px] text-[#5c554c]">
+                        {ROOMS_DATA.length} suites
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
+                      {ROOMS_DATA.slice(0, 4).map((room) => (
+                        <a
+                          key={room.id}
+                          href="#rooms"
+                          onClick={() => {
+                            onQuickSelectRoom?.(room);
+                            setActiveHover(null);
+                          }}
+                          className="group/item relative overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#f2ead9] h-28 flex items-end p-3"
+                        >
+                          <img
+                            src={room.imageUrl}
+                            alt={room.name[lang]}
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/item:scale-110"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#1c1813]/88 via-[#1c1813]/30 to-transparent" />
+                          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#faf7f0]/90 px-2 py-0.5 text-[10px] font-semibold text-[#1c1813]">
+                            <VolumeX className="h-3 w-3 text-[#a8842a]" />
+                            -{room.soundproofDb} dB
+                          </span>
+                          <div className="relative z-10 text-left">
+                            <div className="text-xs font-semibold text-[#faf7f0] leading-tight">
+                              {room.name[lang]}
+                            </div>
+                            <div className="text-[10px] text-[#e8cd79] font-medium mt-0.5">
+                              ${room.adultDailyRate}/сут • ${room.adultHourlyRate}/ч
+                            </div>
                           </div>
-                          <div className="text-[10px] text-[#e8cd79] font-medium mt-0.5">
-                            ${room.adultDailyRate}/сут • ${room.adultHourlyRate}/ч
-                          </div>
-                        </div>
-                      </a>
-                    ))}
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -175,73 +257,78 @@ export function Navbar({
             <AnimatePresence>
               {activeHover === "nearby" && (
                 <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.97 }}
                   transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[540px] rounded-3xl border border-[#d4af37]/45 bg-[#faf7f0]/98 backdrop-blur-xl p-5 shadow-[0_30px_70px_-20px_rgba(28,24,19,0.38)] z-50"
+                  className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50"
                 >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a8842a]">
-                      {lang === "ru"
-                        ? "Всё рядом в 2–5 минутах"
-                        : lang === "uz"
-                        ? "Hammasi 2–5 daqiqa masofada"
-                        : "Everything 2–5 min away"}
-                    </span>
-                    <span className="text-[10px] text-[#5c554c]">
-                      MidHotel Quarter
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {NEARBY_PLACES.map((place, idx) => {
-                      const Icon = getCategoryIcon(place.category);
-                      return (
-                        <a
-                          key={place.id}
-                          href="#nearby"
-                          onClick={() => setActiveHover(null)}
-                          className="group/item relative overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#f2ead9] h-28 flex items-end p-3"
-                        >
-                          <img
-                            src={place.imageUrl}
-                            alt={place.name}
-                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/item:scale-110"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#1c1813]/85 via-[#1c1813]/30 to-transparent" />
-                          <motion.div
-                            animate={{ y: [0, -4, 0] }}
-                            transition={{
-                              duration: 2.8,
-                              repeat: Infinity,
-                              delay: idx * 0.3,
-                              ease: "easeInOut",
-                            }}
-                            className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-[#faf7f0]/95 text-[#a8842a] flex items-center justify-center shadow"
+                  <div className="w-[560px] rounded-3xl border border-[#d4af37]/45 bg-[#faf7f0]/98 backdrop-blur-xl p-5 shadow-[0_30px_70px_-20px_rgba(28,24,19,0.38)]">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#a8842a]">
+                        {lang === "ru"
+                          ? "Что есть рядом (2–5 мин пешком)"
+                          : lang === "uz"
+                          ? "Atrofda nimalar bor (2–5 daqiqa)"
+                          : "What is nearby (2–5 min walk)"}
+                      </span>
+                      <span className="text-[10px] text-[#5c554c]">
+                        MidHotel Quarter
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      {NEARBY_PLACES.map((place, idx) => {
+                        const Icon = getCategoryIcon(place.category);
+                        return (
+                          <a
+                            key={place.id}
+                            href="#nearby"
+                            onClick={() => setActiveHover(null)}
+                            className="group/item relative overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#f2ead9] h-32 flex items-end p-3"
                           >
-                            <Icon className="h-3.5 w-3.5" />
-                          </motion.div>
-                          <div className="relative z-10 text-left">
-                            <div className="text-xs font-semibold text-[#faf7f0] leading-tight">
-                              {place.name}
+                            <img
+                              src={place.imageUrl}
+                              alt={place.name}
+                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover/item:scale-110"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#1c1813]/90 via-[#1c1813]/35 to-transparent" />
+                            <motion.div
+                              animate={{ y: [0, -4, 0] }}
+                              transition={{
+                                duration: 2.8,
+                                repeat: Infinity,
+                                delay: idx * 0.3,
+                                ease: "easeInOut",
+                              }}
+                              className="absolute top-2.5 right-2.5 h-7 w-7 rounded-full bg-[#faf7f0]/95 text-[#a8842a] flex items-center justify-center shadow"
+                            >
+                              <Icon className="h-3.5 w-3.5" />
+                            </motion.div>
+                            <div className="relative z-10 text-left normal-case tracking-normal">
+                              <div className="text-xs font-semibold text-[#faf7f0] leading-tight">
+                                {place.name}
+                              </div>
+                              <div className="text-[10px] text-[#e8cd79] font-medium mt-0.5">
+                                {place.walkMinutes} мин • {place.hours}
+                              </div>
                             </div>
-                            <div className="text-[10px] text-[#e8cd79] font-medium mt-0.5">
-                              {place.walkMinutes} min
-                            </div>
-                          </div>
-                        </a>
-                      );
-                    })}
+                          </a>
+                        );
+                      })}
+                    </div>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* Hover: Забронировать -> Mini Calendar & Quick Booking */}
+          {/* Hover: Забронировать -> Full Mini Calendar + Instant Booking */}
           <div
             className="relative py-2"
-            onMouseEnter={() => setActiveHover("book")}
+            onMouseEnter={() => {
+              setActiveHover("book");
+              setQuickBooked(false);
+            }}
             onMouseLeave={() => setActiveHover(null)}
           >
             <a
@@ -255,63 +342,166 @@ export function Navbar({
             <AnimatePresence>
               {activeHover === "book" && (
                 <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.96 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.97 }}
                   transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute right-0 top-full mt-2 w-80 rounded-3xl border border-[#d4af37]/50 bg-[#faf7f0]/98 backdrop-blur-xl p-5 shadow-[0_30px_70px_-20px_rgba(28,24,19,0.4)] z-50 space-y-4 normal-case tracking-normal"
+                  className="absolute right-0 top-full pt-3 z-50"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#a8842a]">
-                      <CalendarIcon className="h-3.5 w-3.5" />
-                      {lang === "ru"
-                        ? "Быстрый календарь (до 3000 г.)"
-                        : "Quick Calendar (to 3000)"}
-                    </span>
-                    <span className="rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-semibold text-[#1c1813]">
-                      -15% 1-й визит
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rounded-2xl bg-[#f2ead9] border border-[#d4af37]/30 p-2.5">
-                      <span className="block text-[10px] uppercase text-[#6b6257]">
-                        {lang === "ru" ? "Заезд" : "Check-in"}
+                  <div className="w-[410px] rounded-3xl border border-[#d4af37]/55 bg-[#faf7f0]/98 backdrop-blur-xl p-5 shadow-[0_30px_70px_-20px_rgba(28,24,19,0.45)] space-y-3.5 normal-case tracking-normal">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#a8842a]">
+                        <CalendarIcon className="h-3.5 w-3.5" />
+                        {lang === "ru"
+                          ? "Календарь и быстрая бронь"
+                          : "Calendar & Quick Booking"}
                       </span>
+                      <span className="rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-semibold text-[#1c1813]">
+                        -15% 1-й визит
+                      </span>
+                    </div>
+
+                    {/* Room select */}
+                    <select
+                      value={quickRoomId}
+                      onChange={(e) => setQuickRoomId(e.target.value)}
+                      className="w-full rounded-xl bg-[#f2ead9] border border-[#d4af37]/35 px-3 py-2 text-xs font-semibold text-[#1c1813]"
+                    >
+                      {ROOMS_DATA.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name[lang]} (${r.adultDailyRate}/сут)
+                        </option>
+                      ))}
+                    </select>
+
+                    {/* Clickable Mini Calendar Grid */}
+                    <div className="grid grid-cols-7 gap-1">
+                      {QUICK_DAYS.map((d) => {
+                        const selected =
+                          d.iso >= quickCheckIn && d.iso <= quickCheckOut;
+                        return (
+                          <button
+                            key={d.iso}
+                            type="button"
+                            onClick={() => {
+                              if (d.iso <= quickCheckIn) {
+                                setQuickCheckIn(d.iso);
+                                setQuickCheckOut(d.iso);
+                              } else {
+                                setQuickCheckOut(d.iso);
+                              }
+                            }}
+                            className={`rounded-lg py-1.5 text-center border text-[10px] font-semibold transition-all cursor-pointer ${
+                              selected
+                                ? "bg-[#1c1813] text-[#e8cd79] border-[#d4af37]"
+                                : "bg-[#f2ead9]/60 text-[#1c1813] border-[#d4af37]/20 hover:border-[#d4af37]"
+                            }`}
+                          >
+                            <span className="block text-[8px] opacity-70">{d.m}</span>
+                            {d.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Date inputs up to 3000 + Adults/Children */}
+                    <div className="grid grid-cols-2 gap-2">
                       <input
                         type="date"
                         min="2026-12-17"
                         max="3000-12-31"
                         value={quickCheckIn}
                         onChange={(e) => setQuickCheckIn(e.target.value)}
-                        className="w-full bg-transparent text-xs font-semibold text-[#1c1813] focus:outline-none mt-0.5"
+                        className="rounded-xl bg-[#f2ead9] border border-[#d4af37]/30 px-2.5 py-1.5 text-[11px] font-semibold text-[#1c1813]"
                       />
-                    </div>
-                    <div className="rounded-2xl bg-[#f2ead9] border border-[#d4af37]/30 p-2.5">
-                      <span className="block text-[10px] uppercase text-[#6b6257]">
-                        {lang === "ru" ? "Выезд" : "Check-out"}
-                      </span>
                       <input
                         type="date"
                         min={quickCheckIn}
                         max="3000-12-31"
                         value={quickCheckOut}
                         onChange={(e) => setQuickCheckOut(e.target.value)}
-                        className="w-full bg-transparent text-xs font-semibold text-[#1c1813] focus:outline-none mt-0.5"
+                        className="rounded-xl bg-[#f2ead9] border border-[#d4af37]/30 px-2.5 py-1.5 text-[11px] font-semibold text-[#1c1813]"
                       />
                     </div>
-                  </div>
 
-                  <a
-                    href="#booking"
-                    onClick={() => setActiveHover(null)}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-full diamond-gradient px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#1c1813] shadow hover:brightness-105 transition-all"
-                  >
-                    {lang === "ru"
-                      ? "Открыть расчёт и бронь"
-                      : "Open Calculator & Book"}
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-1.5 bg-[#f2ead9] rounded-full px-2.5 py-1">
+                        <span>Взр:</span>
+                        <button
+                          type="button"
+                          onClick={() => setQuickAdults((a) => Math.max(1, a - 1))}
+                          className="cursor-pointer"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="font-bold">{quickAdults}</span>
+                        <button
+                          type="button"
+                          onClick={() => setQuickAdults((a) => Math.min(6, a + 1))}
+                          className="cursor-pointer"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-1.5 bg-[#f2ead9] rounded-full px-2.5 py-1">
+                        <span>Дет:</span>
+                        <button
+                          type="button"
+                          onClick={() => setQuickChildren((c) => Math.max(0, c - 1))}
+                          className="cursor-pointer"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="font-bold">{quickChildren}</span>
+                        <button
+                          type="button"
+                          onClick={() => setQuickChildren((c) => Math.min(6, c + 1))}
+                          className="cursor-pointer"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+                      <div className="font-display text-xl font-bold text-[#a8842a]">
+                        ${quickFinal.toFixed(0)}
+                      </div>
+                    </div>
+
+                    {quickBooked ? (
+                      <div className="rounded-2xl bg-[#1c1813] text-[#e8cd79] p-3 text-xs flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                        <span>Бронь подтверждена и добавлена в календарь!</span>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleQuickSubmit} className="space-y-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            required
+                            value={quickName}
+                            onChange={(e) => setQuickName(e.target.value)}
+                            placeholder="Ваше имя"
+                            className="rounded-xl bg-[#f2ead9]/70 border border-[#d4af37]/30 px-3 py-2 text-xs text-[#1c1813]"
+                          />
+                          <input
+                            type="tel"
+                            required
+                            value={quickPhone}
+                            onChange={(e) => setQuickPhone(e.target.value)}
+                            placeholder="Телефон"
+                            className="rounded-xl bg-[#f2ead9]/70 border border-[#d4af37]/30 px-3 py-2 text-xs text-[#1c1813]"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={quickBusy}
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-full diamond-gradient px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#1c1813] shadow hover:brightness-105 transition-all cursor-pointer"
+                        >
+                          {quickBusy ? "..." : "Забронировать сейчас"}
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
