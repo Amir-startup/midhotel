@@ -358,6 +358,100 @@ export const ROOMS_DATA: RoomItem[] = [
       uz: ["Bolalar uchun maxsus tarif", "Terrasaga to'g'ridan-to'g'ri chiqish", "-48 dB Shovqin himoyasi", "Bolalar kitoblari"],
     },
   },
+  {
+    id: "room-royal-diamond",
+    slug: "royal-diamond-presidential",
+    name: {
+      ru: "Президентский Люкс «Золотой Алмаз»",
+      en: "Royal Diamond Presidential Suite",
+      uz: "Qirollik Olmos Prezident Lyuksi",
+    },
+    category: {
+      ru: "VIP • Тишина 54 дБ",
+      en: "VIP • 54 dB Silence",
+      uz: "VIP • 54 dB Sokinlik",
+    },
+    description: {
+      ru: "Флагманский люкс в стиле золотистого алмаза: изголовье с золотым тиснением, мраморный травертин, хрустальный свет и панорамный обзор.",
+      en: "Flagship Golden Diamond suite with sculpted champagne-gold headboard, fluted travertine walls, crystal glow, and skyline views.",
+      uz: "Oltin olmos uslubidagi flagman lyuks: travertin devorlar, billur yoritish va shahar panoramasi.",
+    },
+    adultHourlyRate: 45,
+    childHourlyRate: 18,
+    adultDailyRate: 280,
+    childDailyRate: 90,
+    maxGuests: 6,
+    soundproofDb: 54,
+    floor: 6,
+    sizeSqm: 96,
+    imageUrl: "/images/room-royal-diamond.jpg",
+    galleryUrls: [
+      {
+        url: "/images/room-royal-diamond.jpg",
+        angle: { ru: "Королевская спальня", en: "Presidential Bedroom", uz: "Qirollik yotoqxonasi" },
+      },
+      {
+        url: "/images/room-penthouse.jpg",
+        angle: { ru: "Панорамная гостиная", en: "Panoramic Lounge", uz: "Panoramali zal" },
+      },
+      {
+        url: "/images/spa-center.jpg",
+        angle: { ru: "Приватный доступ в спа", en: "Private Thermal Spa", uz: "Shaxsiy spa" },
+      },
+    ],
+    highlights: {
+      ru: ["Рекордная тишина -54 дБ", "Отделка золотом и травертином", "Личный консьерж 24/7", "VIP-трансфер включён"],
+      en: ["Record -54 dB Silence", "Gold & Travertine Finish", "24/7 Private Concierge", "VIP Lounge Access"],
+      uz: ["Rekord -54 dB sokinlik", "Oltin va travertin bezak", "24/7 Shaxsiy konsyerj", "VIP xizmat"],
+    },
+  },
+  {
+    id: "room-atelier-loft",
+    slug: "designer-atelier-loft",
+    name: {
+      ru: "Дизайнерский Лофт «Ателье»",
+      en: "Designer Atelier Loft",
+      uz: "Dizayner Atelye Loft",
+    },
+    category: {
+      ru: "Арт-люкс • 50 дБ",
+      en: "Art Loft • 50 dB",
+      uz: "Art loft • 50 dB",
+    },
+    description: {
+      ru: "Тёплые панели из ореха с золотой инкрустацией, уголок для чтения с арт-книгами, быстрый Wi-Fi 1 Гбит/с и мягкий дневной свет.",
+      en: "Walnut paneling with brushed gold inlays, minimalist bouclé reading nook, curated art books, and 1 Gbps free Wi-Fi.",
+      uz: "Oltin bezakli yong'oq panellari, kitob o'qish burchagi va bepul 1 Gbit/s Wi-Fi.",
+    },
+    adultHourlyRate: 27,
+    childHourlyRate: 12,
+    adultDailyRate: 155,
+    childDailyRate: 58,
+    maxGuests: 4,
+    soundproofDb: 50,
+    floor: 4,
+    sizeSqm: 56,
+    imageUrl: "/images/room-atelier-loft.jpg",
+    galleryUrls: [
+      {
+        url: "/images/room-atelier-loft.jpg",
+        angle: { ru: "Интерьер ателье и книги", en: "Atelier & Books", uz: "Atelye va kitoblar" },
+      },
+      {
+        url: "/images/library-lounge.jpg",
+        angle: { ru: "Салон библиотеки", en: "Library Salon", uz: "Kutubxona zali" },
+      },
+      {
+        url: "/images/room-cashmere.jpg",
+        angle: { ru: "Зона отдыха", en: "Rest Alcove", uz: "Dam olish zonasi" },
+      },
+    ],
+    highlights: {
+      ru: ["Шумоизоляция -50 дБ", "Коллекция арт-книг в номере", "Гигабитный Wi-Fi", "Идеально для работы и сна"],
+      en: ["-50 dB Acoustic Quiet", "In-Suite Art Books", "Gigabit Free Wi-Fi", "Work & Sleep Sanctuary"],
+      uz: ["-50 dB Shovqin izolyatsiyasi", "Xonadagi art-kitoblar", "Gigabit Wi-Fi", "Ish va dam olish uchun"],
+    },
+  },
 ];
 
 export const MANAGERS_DATA: ManagerItem[] = [

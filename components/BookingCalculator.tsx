@@ -228,13 +228,13 @@ export function BookingCalculator({
   };
 
   return (
-    <section id="booking" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f5f2ef]">
+    <section id="booking" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#faf7f0] border-t border-[#d4af37]/30">
       <div className="mx-auto max-w-7xl">
         <EditorialReveal className="max-w-3xl mb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#344541] mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#a8842a] mb-3">
             {t.eyebrow}
           </p>
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#282727] leading-[1.08] mb-5">
+          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#1c1813] leading-[1.08] mb-5">
             {t.title}
           </h2>
           <p className="text-base sm:text-lg text-[#5c554c] leading-relaxed">
@@ -246,19 +246,21 @@ export function BookingCalculator({
           {/* Left Column: Room + Calendar (2026..3000) + Guests */}
           <div className="lg:col-span-7 space-y-6">
             {/* Room Selector */}
-            <div className="rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] p-6">
+            <div className="rounded-3xl bg-[#f2ead9]/65 border border-[#d4af37]/35 p-6 shadow-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {ROOMS_DATA.map((room) => {
                   const active = room.id === selectedRoom.id;
                   return (
-                    <button
+                    <motion.button
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.99 }}
                       key={room.id}
                       type="button"
                       onClick={() => onChangeRoom(room)}
                       className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${
                         active
-                          ? "bg-[#344541] text-[#f5f2ef] border-[#344541] shadow-md"
-                          : "bg-[#f5f2ef] text-[#282727] border-[#dfd3c0] hover:border-[#b89b72]"
+                          ? "bg-[#1c1813] text-[#faf7f0] border-[#d4af37] shadow-md"
+                          : "bg-[#faf7f0] text-[#1c1813] border-[#d4af37]/30 hover:border-[#d4af37]"
                       }`}
                     >
                       <div className="font-display text-lg font-semibold leading-snug">
@@ -266,13 +268,13 @@ export function BookingCalculator({
                       </div>
                       <div
                         className={`text-xs mt-1 ${
-                          active ? "text-[#ebe3d5]" : "text-[#6b6257]"
+                          active ? "text-[#e8cd79]" : "text-[#6b6257]"
                         }`}
                       >
                         -${room.soundproofDb} dB • ${room.adultDailyRate}/day • $
                         {room.adultHourlyRate}/hr
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -574,101 +576,114 @@ export function BookingCalculator({
 
           {/* Right Column: Unified Live Calculation & Check-in Trigger */}
           <div className="lg:col-span-5">
-            <div className="sticky top-24 rounded-3xl bg-[#344541] text-[#f5f2ef] p-6 sm:p-8 shadow-[0_25px_60px_-25px_rgba(40,39,39,0.45)] space-y-6">
-              <div className="flex items-center justify-between border-b border-[#f5f2ef]/15 pb-4">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="sticky top-24 rounded-3xl bg-[#1c1813] border border-[#d4af37]/50 text-[#faf7f0] p-6 sm:p-8 shadow-[0_25px_60px_-25px_rgba(28,24,19,0.55)] space-y-6"
+            >
+              <div className="flex items-center justify-between border-b border-[#d4af37]/25 pb-4">
                 <div>
-                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#ebe3d5]/80">
+                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#e8cd79]">
                     {t.payingBreakdown}
                   </span>
                   <h3 className="font-display text-2xl font-medium mt-1">
                     {selectedRoom.name[lang]}
                   </h3>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-full bg-[#f5f2ef]/10 px-3 py-1.5 text-xs font-semibold">
-                  <Users className="h-3.5 w-3.5 text-[#10e98e]" />
+                <div className="flex items-center gap-1.5 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 px-3 py-1.5 text-xs font-semibold">
+                  <Users className="h-3.5 w-3.5 text-[#d4af37]" />
                   <span>{totalPeople}</span>
                 </div>
               </div>
 
               <div className="space-y-2.5 text-sm">
-                <div className="flex justify-between text-[#ebe3d5]">
+                <div className="flex justify-between text-[#f2ead9]">
                   <span>
                     {t.adultsPaying} ({adultsCount} × ${adultRate} × {effectiveUnits})
                   </span>
-                  <span className="font-semibold text-[#f5f2ef]">
+                  <span className="font-semibold text-[#faf7f0]">
                     ${adultsSubtotal.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#ebe3d5]">
+                <div className="flex justify-between text-[#f2ead9]">
                   <span>
                     {t.childrenPaying} ({childrenCount} × ${childRate} × {effectiveUnits})
                   </span>
-                  <span className="font-semibold text-[#f5f2ef]">
+                  <span className="font-semibold text-[#faf7f0]">
                     ${childrenSubtotal.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#ebe3d5] pt-2 border-t border-[#f5f2ef]/10">
+                <div className="flex justify-between text-[#f2ead9] pt-2 border-t border-[#d4af37]/20">
                   <span>{t.basePrice}</span>
                   <span>${baseTotal.toFixed(2)}</span>
                 </div>
                 {isFirstVisit && (
-                  <div className="flex justify-between text-[#10e98e] font-medium">
+                  <div className="flex justify-between text-[#e8cd79] font-medium">
                     <span>{t.discountLabel}</span>
                     <span>-${discountAmount.toFixed(2)}</span>
                   </div>
                 )}
-                <div className="flex items-baseline justify-between pt-3 border-t border-[#f5f2ef]/20">
+                <div className="flex items-baseline justify-between pt-3 border-t border-[#d4af37]/30">
                   <span className="text-base font-medium">{t.finalPrice}</span>
-                  <span className="font-display text-4xl font-semibold text-[#f5f2ef]">
+                  <motion.span
+                    key={finalTotal}
+                    initial={{ scale: 0.94, opacity: 0.7 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="font-display text-4xl font-semibold text-[#e8cd79]"
+                  >
                     ${finalTotal.toFixed(2)}
-                  </span>
+                  </motion.span>
                 </div>
               </div>
 
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="w-full rounded-full bg-[#f5f2ef] text-[#282727] py-4 px-6 text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#10e98e] transition-all cursor-pointer shadow-lg"
+                className="w-full rounded-full diamond-gradient text-[#1c1813] py-4 px-6 text-xs font-bold uppercase tracking-[0.16em] hover:brightness-105 transition-all cursor-pointer shadow-lg"
               >
                 {lang === "ru"
                   ? "Заселиться"
                   : lang === "uz"
                   ? "Joylashtirish"
                   : "Check In Now"}
-              </button>
+              </motion.button>
 
-              {/* Direct Booking & Support Phones (No "manager will call you") */}
-              <div className="rounded-2xl bg-[#f5f2ef]/8 border border-[#f5f2ef]/15 p-4 space-y-2 text-xs text-[#ebe3d5]">
+              {/* Direct Booking & Support Phones */}
+              <div className="rounded-2xl bg-[#faf7f0]/6 border border-[#d4af37]/25 p-4 space-y-2 text-xs text-[#f2ead9]">
                 <div className="flex items-start gap-2">
-                  <Phone className="h-4 w-4 text-[#10e98e] shrink-0 mt-0.5" />
+                  <Phone className="h-4 w-4 text-[#d4af37] shrink-0 mt-0.5" />
                   <span>
                     {lang === "ru"
                       ? "Если хотите забронировать по телефону — звоните: "
                       : "To book by phone, call: "}
                     <a
                       href="tel:+998901234567"
-                      className="font-semibold text-[#f5f2ef] underline"
+                      className="font-semibold text-[#faf7f0] underline"
                     >
                       +998 90 123-45-67
                     </a>
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
-                  <Phone className="h-4 w-4 text-[#b89b72] shrink-0 mt-0.5" />
+                  <Phone className="h-4 w-4 text-[#e8cd79] shrink-0 mt-0.5" />
                   <span>
                     {lang === "ru"
                       ? "Если возникли вопросы или проблемы — служба заботы: "
                       : "For any issues or assistance: "}
                     <a
                       href="tel:+998902345678"
-                      className="font-semibold text-[#f5f2ef] underline"
+                      className="font-semibold text-[#faf7f0] underline"
                     >
                       +998 90 234-56-78
                     </a>
                   </span>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

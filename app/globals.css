@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  /* Combined Hotel du Tasso Sorrento + The Vineyard Cape Town + MidHotel Beige */
-  --bg-porcelain: #f7f3ec;
-  --bg-sand: #eae2d3;
-  --bg-stone: #ddd2be;
-  --maritime-blue: #0b406f;
-  --estate-olive: #273b33;
-  --sorrento-gold: #dcb47a;
-  --terracotta: #b56b4e;
-  --ink-charcoal: #222325;
+  /* Golden Diamond Luxury + Sorrento & Vineyard Editorial Heritage */
+  --bg-diamond-ivory: #faf7f0;
+  --bg-champagne: #f2ead9;
+  --bg-sand-gold: #e6dac2;
+  --diamond-gold: #d4af37;
+  --diamond-shimmer: #e8cd79;
+  --diamond-bronze: #a8842a;
+  --obsidian-gold: #1c1813;
+  --espresso-deep: #2a241b;
 }
 
 @theme inline {
@@ -22,14 +22,18 @@ html {
 }
 
 body {
-  background-color: var(--bg-porcelain);
-  color: var(--ink-charcoal);
+  background-color: var(--bg-diamond-ivory);
+  color: var(--obsidian-gold);
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: hidden;
 }
 
 .font-display {
   font-family: var(--font-display), Georgia, serif;
+}
+
+.diamond-gradient {
+  background: linear-gradient(135deg, #d4af37 0%, #f3de9a 50%, #b89128 100%);
 }
 
 @keyframes marquee-scroll {
@@ -44,25 +48,5 @@ body {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 36s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-@keyframes film-ken-burns {
-  0% {
-    transform: scale(1) translate3d(0%, 0%, 0);
-  }
-  50% {
-    transform: scale(1.09) translate3d(-1.5%, -1%, 0);
-  }
-  100% {
-    transform: scale(1.03) translate3d(1%, 0.5%, 0);
-  }
-}
-
-.animate-ken-burns {
-  animation: film-ken-burns 18s ease-in-out infinite alternate;
+  animation: marquee-scroll 34s linear infinite;
 }

@@ -68,14 +68,14 @@ export function AiConcierge({ lang }: { lang: Language }) {
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="mb-4 w-[calc(100vw-3rem)] sm:w-96 rounded-3xl bg-[#faf7f2] border border-[#dfd3c0] shadow-[0_25px_70px_-20px_rgba(40,39,39,0.35)] overflow-hidden"
           >
-            <div className="bg-[#344541] text-[#f5f2ef] px-5 py-4 flex items-center justify-between">
+            <div className="bg-[#1c1813] text-[#faf7f0] px-5 py-4 flex items-center justify-between border-b border-[#d4af37]/30">
               <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-full bg-[#f5f2ef]/15 flex items-center justify-center">
-                  <Bot className="h-5 w-5 text-[#10e98e]" />
+                <div className="h-9 w-9 rounded-full bg-[#d4af37]/20 flex items-center justify-center">
+                  <Bot className="h-5 w-5 text-[#d4af37]" />
                 </div>
                 <div>
                   <div className="text-sm font-semibold">{t.title}</div>
-                  <div className="text-[11px] text-[#ebe3d5]/80">{t.subtitle}</div>
+                  <div className="text-[11px] text-[#e8cd79]/85">{t.subtitle}</div>
                 </div>
               </div>
               <button
@@ -156,9 +156,9 @@ export function AiConcierge({ lang }: { lang: Language }) {
         whileTap={{ scale: 0.96 }}
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2.5 rounded-full bg-[#344541] text-[#f5f2ef] px-5 py-3.5 shadow-[0_14px_35px_-10px_rgba(40,39,39,0.5)] hover:bg-[#282727] transition-colors cursor-pointer"
+        className="flex items-center gap-2.5 rounded-full bg-[#1c1813] border border-[#d4af37]/60 text-[#faf7f0] px-5 py-3.5 shadow-[0_14px_35px_-10px_rgba(28,24,19,0.55)] hover:bg-[#2a241b] transition-colors cursor-pointer"
       >
-        <Sparkles className="h-4 w-4 text-[#10e98e]" />
+        <Sparkles className="h-4 w-4 text-[#d4af37]" />
         <span className="text-xs font-semibold uppercase tracking-[0.14em]">
           AI Concierge
         </span>

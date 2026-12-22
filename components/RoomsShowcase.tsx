@@ -10,6 +10,7 @@ import {
   ArrowUpRight,
   Compass,
   MoveHorizontal,
+  SlidersHorizontal,
 } from "lucide-react";
 import { ROOMS_DATA, type Language, type RoomItem } from "@/lib/data";
 import { TRANSLATIONS } from "@/lib/i18n";
@@ -30,6 +31,13 @@ export function RoomsShowcase({
   const [activeAngles, setActiveAngles] = useState<Record<string, number>>({});
   const [panOffsets, setPanOffsets] = useState<Record<string, number>>({});
   const [tilt, setTilt] = useState<Record<string, { rx: number; ry: number }>>({});
+  const [filterMode, setFilterMode] = useState<"all" | "ultra" | "family">("all");
+
+  const filteredRooms = ROOMS_DATA.filter((room) => {
+    if (filterMode === "ultra") return room.soundproofDb >= 50;
+    if (filterMode === "family") return room.maxGuests >= 5;
+    return true;
+  });
 
   const handleMouseMove = (
     roomId: string,
@@ -49,26 +57,54 @@ export function RoomsShowcase({
   };
 
   return (
-    <section id="rooms" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#eae2d3]/65 border-t border-[#dcb47a]/30">
+    <section
+      id="rooms"
+      className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f2ead9]/65 border-t border-[#d4af37]/30"
+    >
       <div className="mx-auto max-w-7xl">
-        <EditorialReveal className="max-w-3xl mb-14">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#0b406f] mb-3">
-            <Compass className="h-4 w-4 text-[#dcb47a]" />
-            <span>{t.eyebrow} • 3D Tour</span>
+        <div className="flex flex-wrap items-end justify-between gap-6 mb-14">
+          <EditorialReveal className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#a8842a] mb-3">
+              <Compass className="h-4 w-4 text-[#d4af37]" />
+              <span>{t.eyebrow} • 3D Tour</span>
+            </div>
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#1c1813] leading-[1.08] mb-5">
+              {t.title}
+            </h2>
+            <p className="text-base sm:text-lg text-[#5c554c] leading-relaxed">
+              {t.subtitle}
+            </p>
+          </EditorialReveal>
+
+          {/* Interactive Room Filter Pills */}
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#faf7f0] border border-[#d4af37]/40 p-1.5 shadow-sm">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#a8842a] ml-2" />
+            {[
+              { key: "all" as const, label: lang === "ru" ? "Все номера" : "All Suites" },
+              { key: "ultra" as const, label: lang === "ru" ? "Тишина 50+ дБ" : "50+ dB Quiet" },
+              { key: "family" as const, label: lang === "ru" ? "Для семьи" : "Family (5+)" },
+            ].map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setFilterMode(item.key)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  filterMode === item.key
+                    ? "bg-[#1c1813] text-[#faf7f0]"
+                    : "text-[#5c554c] hover:text-[#1c1813]"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
-          <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#222325] leading-[1.08] mb-5">
-            {t.title}
-          </h2>
-          <p className="text-base sm:text-lg text-[#5c554c] leading-relaxed">
-            {t.subtitle}
-          </p>
-        </EditorialReveal>
+        </div>
 
         <div
           className="grid grid-cols-1 lg:grid-cols-2 gap-8"
           style={{ perspective: "1200px" }}
         >
-          {ROOMS_DATA.map((room, idx) => {
+          {filteredRooms.map((room, idx) => {
             const angleIdx = activeAngles[room.id] ?? 0;
             const currentPhoto = room.galleryUrls[angleIdx] ?? room.galleryUrls[0];
             const panX = panOffsets[room.id] ?? 0;
@@ -93,14 +129,14 @@ export function RoomsShowcase({
                 onMouseMove={(e) => handleMouseMove(room.id, e)}
                 onMouseLeave={() => resetTilt(room.id)}
                 style={{ transformStyle: "preserve-3d" }}
-                className={`group rounded-3xl bg-[#faf7f2] border transition-colors duration-500 overflow-hidden shadow-[0_22px_55px_-25px_rgba(40,39,39,0.28)] ${
+                className={`group rounded-3xl bg-[#faf7f0] border transition-colors duration-500 overflow-hidden shadow-[0_22px_55px_-25px_rgba(28,24,19,0.25)] ${
                   isSelected
-                    ? "border-[#344541] ring-2 ring-[#344541]/20"
-                    : "border-[#dfd3c0] hover:border-[#b89b72]"
+                    ? "border-[#d4af37] ring-2 ring-[#d4af37]/30"
+                    : "border-[#d4af37]/30 hover:border-[#d4af37]"
                 }`}
               >
                 {/* 3D Interactive Panorama & Multi-Angle Viewer */}
-                <div className="relative h-72 sm:h-84 overflow-hidden bg-[#dfd3c0]">
+                <div className="relative h-72 sm:h-84 overflow-hidden bg-[#e6dac2]">
                   <motion.img
                     key={currentPhoto.url + angleIdx}
                     initial={{ opacity: 0.7, scale: 1.08 }}
@@ -114,22 +150,22 @@ export function RoomsShowcase({
                     alt={`${room.name[lang]} — ${currentPhoto.angle[lang]}`}
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#282727]/75 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1c1813]/78 via-transparent to-transparent" />
 
                   <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#344541]/90 backdrop-blur-sm px-3 py-1 text-xs font-medium text-[#f5f2ef]">
-                      <VolumeX className="h-3.5 w-3.5 text-[#10e98e]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1c1813]/90 backdrop-blur-sm border border-[#d4af37]/40 px-3 py-1 text-xs font-medium text-[#faf7f0]">
+                      <VolumeX className="h-3.5 w-3.5 text-[#d4af37]" />
                       {room.category[lang]}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f2ef]/90 backdrop-blur-sm px-3 py-1 text-xs font-medium text-[#282727]">
-                      <Wifi className="h-3.5 w-3.5 text-[#344541]" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#faf7f0]/92 backdrop-blur-sm px-3 py-1 text-xs font-medium text-[#1c1813]">
+                      <Wifi className="h-3.5 w-3.5 text-[#a8842a]" />
                       1 Gbps
                     </span>
                   </div>
 
-                  {/* 3D Pan Controls (Left / Center / Right) */}
-                  <div className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-[#282727]/70 backdrop-blur-md p-1 text-[10px] font-semibold text-[#f5f2ef]">
-                    <MoveHorizontal className="h-3 w-3 mx-1 text-[#10e98e]" />
+                  {/* 3D Pan Controls */}
+                  <div className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-[#1c1813]/75 backdrop-blur-md border border-[#d4af37]/30 p-1 text-[10px] font-semibold text-[#faf7f0]">
+                    <MoveHorizontal className="h-3 w-3 mx-1 text-[#d4af37]" />
                     {[
                       { label: "L", val: 4 },
                       { label: "C", val: 0 },
@@ -143,8 +179,8 @@ export function RoomsShowcase({
                         }
                         className={`px-2 py-0.5 rounded-full transition-colors cursor-pointer ${
                           panX === pos.val
-                            ? "bg-[#f5f2ef] text-[#282727]"
-                            : "hover:bg-[#f5f2ef]/20"
+                            ? "bg-[#d4af37] text-[#1c1813]"
+                            : "hover:bg-[#faf7f0]/20"
                         }`}
                       >
                         {pos.label}
@@ -154,11 +190,11 @@ export function RoomsShowcase({
 
                   {/* Angle Switcher Pills */}
                   <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#f5f2ef]/95">
+                    <span className="text-xs font-medium text-[#faf7f0]/95">
                       {t.galleryAngles} {currentPhoto.angle[lang]}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      {room.galleryUrls.map((g, gIdx) => (
+                      {room.galleryUrls.map((_, gIdx) => (
                         <button
                           key={gIdx}
                           type="button"
@@ -167,8 +203,8 @@ export function RoomsShowcase({
                           }
                           className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                             angleIdx === gIdx
-                              ? "bg-[#f5f2ef] text-[#282727]"
-                              : "bg-[#282727]/60 text-[#f5f2ef] hover:bg-[#282727]/85"
+                              ? "bg-[#d4af37] text-[#1c1813]"
+                              : "bg-[#1c1813]/65 text-[#faf7f0] hover:bg-[#1c1813]/90"
                           }`}
                         >
                           {gIdx + 1}
@@ -181,16 +217,16 @@ export function RoomsShowcase({
                 {/* Card Content */}
                 <div className="p-6 sm:p-8">
                   <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
-                    <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#282727]">
+                    <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#1c1813]">
                       {room.name[lang]}
                     </h3>
                     <div className="flex items-center gap-3 text-xs font-medium text-[#6b6257]">
                       <span className="inline-flex items-center gap-1">
-                        <Maximize2 className="h-3.5 w-3.5" />
+                        <Maximize2 className="h-3.5 w-3.5 text-[#a8842a]" />
                         {t.sqm.replace("{n}", String(room.sizeSqm))}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Users className="h-3.5 w-3.5" />
+                        <Users className="h-3.5 w-3.5 text-[#a8842a]" />
                         {t.maxGuests.replace("{n}", String(room.maxGuests))}
                       </span>
                     </div>
@@ -200,26 +236,24 @@ export function RoomsShowcase({
                     {room.description[lang]}
                   </p>
 
-                  {/* Highlights */}
                   <div className="flex flex-wrap gap-2 mb-6">
                     {room.highlights[lang].map((item) => (
                       <span
                         key={item}
-                        className="rounded-full bg-[#ebe3d5]/80 px-3 py-1 text-xs font-medium text-[#3f3a34]"
+                        className="rounded-full bg-[#f2ead9] border border-[#d4af37]/25 px-3 py-1 text-xs font-medium text-[#2a241b]"
                       >
                         {item}
                       </span>
                     ))}
                   </div>
 
-                  {/* Separate Adult & Child Pricing + Select CTA */}
-                  <div className="pt-5 border-t border-[#e4dacb] flex flex-wrap items-center justify-between gap-4">
+                  <div className="pt-5 border-t border-[#e6dac2] flex flex-wrap items-center justify-between gap-4">
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <span className="block text-[11px] uppercase tracking-wider text-[#7a6b58]">
+                        <span className="block text-[11px] uppercase tracking-wider text-[#a8842a]">
                           {t.adultRate}
                         </span>
-                        <span className="font-semibold text-[#282727]">
+                        <span className="font-semibold text-[#1c1813]">
                           ${room.adultHourlyRate}
                           <span className="text-xs font-normal text-[#6b6257]">
                             {t.perHour}
@@ -230,10 +264,10 @@ export function RoomsShowcase({
                         </span>
                       </div>
                       <div>
-                        <span className="block text-[11px] uppercase tracking-wider text-[#7a6b58]">
+                        <span className="block text-[11px] uppercase tracking-wider text-[#a8842a]">
                           {t.childRate}
                         </span>
-                        <span className="font-semibold text-[#344541]">
+                        <span className="font-semibold text-[#1c1813]">
                           ${room.childHourlyRate}
                           <span className="text-xs font-normal text-[#6b6257]">
                             {t.perHour}
@@ -248,10 +282,10 @@ export function RoomsShowcase({
                     <a
                       href="#booking"
                       onClick={() => onSelectRoom(room)}
-                      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] transition-all ${
+                      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-all ${
                         isSelected
-                          ? "bg-[#344541] text-[#f5f2ef]"
-                          : "bg-[#282727] text-[#f5f2ef] hover:bg-[#344541]"
+                          ? "diamond-gradient text-[#1c1813] shadow"
+                          : "bg-[#1c1813] text-[#faf7f0] hover:bg-[#d4af37] hover:text-[#1c1813]"
                       }`}
                     >
                       {t.selectRoom}
