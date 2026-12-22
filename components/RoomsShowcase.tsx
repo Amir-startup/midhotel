@@ -161,6 +161,10 @@ export function RoomsShowcase({
                       <Wifi className="h-3.5 w-3.5 text-[#a8842a]" />
                       1 Gbps
                     </span>
+                    <span className="inline-flex items-center gap-1 rounded-full diamond-gradient px-3 py-1 text-xs font-bold text-[#1c1813] shadow-sm">
+                      <Users className="h-3.5 w-3.5" />
+                      {t.maxGuests.replace("{n}", String(room.maxGuests))}
+                    </span>
                   </div>
 
                   {/* 3D Pan Controls */}
@@ -279,10 +283,10 @@ export function RoomsShowcase({
                       </div>
                     </div>
 
-                    <a
-                      href="#booking"
+                    <button
+                      type="button"
                       onClick={() => onSelectRoom(room)}
-                      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-all ${
+                      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-all cursor-pointer ${
                         isSelected
                           ? "diamond-gradient text-[#1c1813] shadow"
                           : "bg-[#1c1813] text-[#faf7f0] hover:bg-[#d4af37] hover:text-[#1c1813]"
@@ -290,7 +294,7 @@ export function RoomsShowcase({
                     >
                       {t.selectRoom}
                       <ArrowUpRight className="h-4 w-4" />
-                    </a>
+                    </button>
                   </div>
                 </div>
               </motion.article>

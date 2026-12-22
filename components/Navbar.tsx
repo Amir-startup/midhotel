@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import {
@@ -37,6 +37,7 @@ interface NavbarProps {
   onQuickBook?: (
     booking: Omit<BookingRecord, "id" | "createdAt">
   ) => Promise<BookingRecord>;
+  onOpenBookingModal?: () => void;
 }
 
 const QUICK_DAYS = Array.from({ length: 14 }, (_, i) => {
@@ -54,6 +55,7 @@ export function Navbar({
   totalGuests,
   onQuickSelectRoom,
   onQuickBook,
+  onOpenBookingModal,
 }: NavbarProps) {
   const t = TRANSLATIONS[lang].nav;
   const langs: Language[] = ["ru", "en", "uz"];
@@ -61,6 +63,20 @@ export function Navbar({
   const [activeHover, setActiveHover] = useState<
     null | "rooms" | "nearby" | "book"
   >(null);
+
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Close any open dropdown or mobile menu when tapping/clicking outside
+  useEffect(() => {
+    const handleOutside = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setActiveHover(null);
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, []);
 
   // Quick hover-calendar booking state
   const [quickRoomId, setQuickRoomId] = useState(ROOMS_DATA[0].id);
@@ -125,7 +141,6 @@ export function Navbar({
   const menuLinks = [
     { href: "#about", label: t.about },
     { href: "#rooms", label: t.rooms },
-    { href: "#booking", label: t.booking },
     { href: "#library", label: t.library },
     { href: "#terrace", label: t.terrace },
     { href: "#nearby", label: t.nearby },
@@ -140,7 +155,7 @@ export function Navbar({
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 px-4 sm:px-8 pt-4">
+    <header ref={headerRef} className="fixed top-0 inset-x-0 z-50 px-4 sm:px-8 pt-4">
       <motion.nav
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -148,7 +163,14 @@ export function Navbar({
         className="mx-auto max-w-7xl rounded-full border border-[#d4af37]/45 bg-[#faf7f0]/92 backdrop-blur-md px-4 sm:px-6 py-2.5 shadow-[0_10px_35px_-15px_rgba(28,24,19,0.22)] flex items-center justify-between gap-4 relative"
       >
         {/* Brand */}
-        <a href="#top" className="flex items-center gap-3 group shrink-0">
+        <a
+          href="#top"
+          onClick={() => {
+            setActiveHover(null);
+            setMenuOpen(false);
+          }}
+          className="flex items-center gap-3 group shrink-0"
+        >
           <div className="relative h-10 w-10 overflow-hidden rounded-full border border-[#d4af37]/80 shadow-sm">
             <img
               src="/images/midhotel-logo.jpg"
@@ -166,21 +188,24 @@ export function Navbar({
           </div>
         </a>
 
-        {/* Interactive Hover Menus: Номера / Рядом / Забронировать */}
+        {/* Interactive Hover & Tap Menus: Номера / Рядом / Забронировать */}
         <div className="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-[0.18em] text-[#2a241b]">
-          {/* Hover: Номера */}
+          {/* Номера */}
           <div
             className="relative py-2"
             onMouseEnter={() => setActiveHover("rooms")}
             onMouseLeave={() => setActiveHover(null)}
           >
-            <a
-              href="#rooms"
-              className="inline-flex items-center gap-1.5 hover:text-[#a8842a] transition-colors whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() =>
+                setActiveHover((prev) => (prev === "rooms" ? null : "rooms"))
+              }
+              className="inline-flex items-center gap-1.5 hover:text-[#a8842a] transition-colors whitespace-nowrap uppercase tracking-[0.18em] cursor-pointer"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
               {t.rooms}
-            </a>
+            </button>
 
             <AnimatePresence>
               {activeHover === "rooms" && (
@@ -198,9 +223,13 @@ export function Navbar({
                           ? "Уникальные номера и 3D-тур"
                           : "Unique Suites & 3D Tour"}
                       </span>
-                      <span className="text-[10px] text-[#5c554c]">
-                        {ROOMS_DATA.length} suites
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveHover(null)}
+                        className="h-6 w-6 rounded-full bg-[#f2ead9] flex items-center justify-center text-[#1c1813] cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                     <div className="grid grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
                       {ROOMS_DATA.slice(0, 4).map((room) => (
@@ -223,12 +252,12 @@ export function Navbar({
                             <VolumeX className="h-3 w-3 text-[#a8842a]" />
                             -{room.soundproofDb} dB
                           </span>
-                          <div className="relative z-10 text-left">
+                          <div className="relative z-10 text-left normal-case tracking-normal">
                             <div className="text-xs font-semibold text-[#faf7f0] leading-tight">
                               {room.name[lang]}
                             </div>
                             <div className="text-[10px] text-[#e8cd79] font-medium mt-0.5">
-                              ${room.adultDailyRate}/сут • ${room.adultHourlyRate}/ч
+                              До {room.maxGuests} гостей • ${room.adultDailyRate}/сут
                             </div>
                           </div>
                         </a>
@@ -240,19 +269,22 @@ export function Navbar({
             </AnimatePresence>
           </div>
 
-          {/* Hover: Рядом */}
+          {/* Рядом */}
           <div
             className="relative py-2"
             onMouseEnter={() => setActiveHover("nearby")}
             onMouseLeave={() => setActiveHover(null)}
           >
-            <a
-              href="#nearby"
-              className="inline-flex items-center gap-1.5 hover:text-[#a8842a] transition-colors whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() =>
+                setActiveHover((prev) => (prev === "nearby" ? null : "nearby"))
+              }
+              className="inline-flex items-center gap-1.5 hover:text-[#a8842a] transition-colors whitespace-nowrap uppercase tracking-[0.18em] cursor-pointer"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
               {t.nearby}
-            </a>
+            </button>
 
             <AnimatePresence>
               {activeHover === "nearby" && (
@@ -272,9 +304,13 @@ export function Navbar({
                           ? "Atrofda nimalar bor (2–5 daqiqa)"
                           : "What is nearby (2–5 min walk)"}
                       </span>
-                      <span className="text-[10px] text-[#5c554c]">
-                        MidHotel Quarter
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveHover(null)}
+                        className="h-6 w-6 rounded-full bg-[#f2ead9] flex items-center justify-center text-[#1c1813] cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       {NEARBY_PLACES.map((place, idx) => {
@@ -322,7 +358,7 @@ export function Navbar({
             </AnimatePresence>
           </div>
 
-          {/* Hover: Забронировать -> Full Mini Calendar + Instant Booking */}
+          {/* Забронировать -> Full Mini Calendar + Instant Booking */}
           <div
             className="relative py-2"
             onMouseEnter={() => {
@@ -331,13 +367,17 @@ export function Navbar({
             }}
             onMouseLeave={() => setActiveHover(null)}
           >
-            <a
-              href="#booking"
-              className="inline-flex items-center gap-1.5 hover:text-[#a8842a] transition-colors whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => {
+                setQuickBooked(false);
+                setActiveHover((prev) => (prev === "book" ? null : "book"));
+              }}
+              className="inline-flex items-center gap-1.5 hover:text-[#a8842a] transition-colors whitespace-nowrap uppercase tracking-[0.18em] cursor-pointer"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
               {t.bookNow}
-            </a>
+            </button>
 
             <AnimatePresence>
               {activeHover === "book" && (
@@ -356,12 +396,15 @@ export function Navbar({
                           ? "Календарь и быстрая бронь"
                           : "Calendar & Quick Booking"}
                       </span>
-                      <span className="rounded-full bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-semibold text-[#1c1813]">
-                        -15% 1-й визит
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveHover(null)}
+                        className="h-6 w-6 rounded-full bg-[#f2ead9] flex items-center justify-center text-[#1c1813] cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                     </div>
 
-                    {/* Room select */}
                     <select
                       value={quickRoomId}
                       onChange={(e) => setQuickRoomId(e.target.value)}
@@ -369,12 +412,11 @@ export function Navbar({
                     >
                       {ROOMS_DATA.map((r) => (
                         <option key={r.id} value={r.id}>
-                          {r.name[lang]} (${r.adultDailyRate}/сут)
+                          {r.name[lang]} (до {r.maxGuests} чел. • ${r.adultDailyRate}/сут)
                         </option>
                       ))}
                     </select>
 
-                    {/* Clickable Mini Calendar Grid */}
                     <div className="grid grid-cols-7 gap-1">
                       {QUICK_DAYS.map((d) => {
                         const selected =
@@ -404,7 +446,6 @@ export function Navbar({
                       })}
                     </div>
 
-                    {/* Date inputs up to 3000 + Adults/Children */}
                     <div className="grid grid-cols-2 gap-2">
                       <input
                         type="date"
@@ -501,6 +542,19 @@ export function Navbar({
                         </button>
                       </form>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveHover(null);
+                        onOpenBookingModal?.();
+                      }}
+                      className="w-full text-center text-[11px] font-semibold text-[#a8842a] hover:underline cursor-pointer"
+                    >
+                      {lang === "ru"
+                        ? "Открыть расширенный расчёт (часы / до 3000 г. / Навсегда)"
+                        : "Open full calculator (hourly / 3000 / Forever)"}
+                    </button>
                   </div>
                 </motion.div>
               )}
@@ -522,7 +576,10 @@ export function Navbar({
           <button
             type="button"
             aria-label="Open menu"
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={() => {
+              setActiveHover(null);
+              setMenuOpen((o) => !o);
+            }}
             className="h-10 w-10 rounded-full bg-[#1c1813] border border-[#d4af37]/60 text-[#faf7f0] flex flex-col items-center justify-center gap-1.5 hover:bg-[#2a241b] transition-colors cursor-pointer shrink-0"
           >
             {menuOpen ? (
@@ -538,7 +595,7 @@ export function Navbar({
         </div>
       </motion.nav>
 
-      {/* Right-Corner Unified Burger Panel */}
+      {/* Right-Corner Unified Burger Panel (Works seamlessly on Phone & Desktop) */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -595,13 +652,16 @@ export function Navbar({
                   <ShieldCheck className="h-4 w-4 text-[#d4af37]" />
                   {t.admin}
                 </Link>
-                <a
-                  href="#booking"
-                  onClick={() => setMenuOpen(false)}
-                  className="w-full inline-flex items-center justify-center rounded-full diamond-gradient px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#1c1813] hover:brightness-105 transition-all"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenBookingModal?.();
+                  }}
+                  className="w-full inline-flex items-center justify-center rounded-full diamond-gradient px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#1c1813] hover:brightness-105 transition-all cursor-pointer"
                 >
                   {t.bookNow}
-                </a>
+                </button>
                 <a
                   href="tel:+998901234567"
                   className="flex items-center justify-center gap-1.5 text-xs text-[#5c554c] hover:text-[#1c1813] pt-1"

@@ -20,13 +20,14 @@ import { Navbar } from "@/components/Navbar";
 import { EditorialReveal } from "@/components/Reveal";
 import { CinematicHeroReel } from "@/components/CinematicHeroReel";
 import { RoomsShowcase } from "@/components/RoomsShowcase";
-import { BookingCalculator } from "@/components/BookingCalculator";
+import { BookingModal } from "@/components/BookingModal";
 import { ExperienceSections } from "@/components/ExperienceSections";
 import { AiConcierge } from "@/components/AiConcierge";
 
 export default function HomePage() {
   const [lang, setLang] = useState<Language>("ru");
   const [selectedRoom, setSelectedRoom] = useState<RoomItem>(ROOMS_DATA[0]);
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
 
   const {
     bookings,
@@ -39,17 +40,29 @@ export default function HomePage() {
   const t = TRANSLATIONS[lang];
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#faf7f0] text-[#1c1813]">
+    <div id="top" className="relative min-h-screen flex flex-col bg-[#faf7f0] text-[#1c1813]">
+      {/* Slow-Floating Liquid Gold Silk Background (subtle & readable) */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <img
+          src="/images/gold-silk-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="h-full w-full object-cover animate-gold-float opacity-25"
+        />
+        <div className="absolute inset-0 bg-[#faf7f0]/82 backdrop-blur-[1px]" />
+      </div>
+
       <Navbar
         lang={lang}
         setLang={setLang}
         totalGuests={totalGuestsCount}
         onQuickSelectRoom={(room) => setSelectedRoom(room)}
         onQuickBook={addBooking}
+        onOpenBookingModal={() => setBookingModalOpen(true)}
       />
 
       {/* Hero Section — Golden Diamond × Sorrento × Vineyard Cinematic Film Reel */}
-      <section className="relative min-h-[96vh] flex items-end pb-16 sm:pb-24 pt-36 px-4 sm:px-8 overflow-hidden">
+      <section className="relative z-10 min-h-[96vh] flex items-end pb-16 sm:pb-24 pt-36 px-4 sm:px-8 overflow-hidden">
         <CinematicHeroReel lang={lang} />
 
         <div className="relative z-10 mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
@@ -90,13 +103,14 @@ export default function HomePage() {
               transition={{ duration: 0.75, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-wrap items-center gap-4 pt-2"
             >
-              <a
-                href="#booking"
-                className="inline-flex items-center gap-2.5 rounded-full diamond-gradient px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#1c1813] hover:brightness-105 transition-all shadow-lg"
+              <button
+                type="button"
+                onClick={() => setBookingModalOpen(true)}
+                className="inline-flex items-center gap-2.5 rounded-full diamond-gradient px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#1c1813] hover:brightness-105 transition-all shadow-lg cursor-pointer"
               >
                 {t.hero.ctaPrimary}
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </button>
               <a
                 href="#rooms"
                 className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/65 bg-[#1c1813]/55 backdrop-blur-sm px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#faf7f0] hover:bg-[#1c1813]/85 transition-colors"
@@ -158,8 +172,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Continuous Golden Diamond Marquee (Never pauses on hover) */}
-      <div className="bg-[#1c1813] text-[#faf7f0] py-4 overflow-hidden border-y border-[#d4af37]/50">
+      {/* Continuous Golden Diamond Marquee */}
+      <div className="relative z-10 bg-[#1c1813] text-[#faf7f0] py-4 overflow-hidden border-y border-[#d4af37]/50">
         <div className="animate-marquee flex items-center gap-10 whitespace-nowrap">
           {[...t.marquee, ...t.marquee].map((item, idx) => (
             <span
@@ -174,7 +188,7 @@ export default function HomePage() {
       </div>
 
       {/* About & Asymmetric Vineyard-Style Estate Mosaic */}
-      <section id="about" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f7f3ec]">
+      <section id="about" className="relative z-10 py-24 sm:py-32 px-4 sm:px-8 bg-transparent">
         <div className="mx-auto max-w-7xl space-y-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <EditorialReveal className="lg:col-span-6 space-y-6">
@@ -184,10 +198,10 @@ export default function HomePage() {
               <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium text-[#222325] leading-[1.06]">
                 {t.about.title}
               </h2>
-              <p className="text-base sm:text-lg text-[#5c554c] leading-relaxed">
+              <p className="text-base sm:text-lg text-[#4a443c] leading-relaxed">
                 {t.about.p1}
               </p>
-              <p className="text-base text-[#5c554c] leading-relaxed">
+              <p className="text-base text-[#4a443c] leading-relaxed">
                 {t.about.p2}
               </p>
             </EditorialReveal>
@@ -203,9 +217,9 @@ export default function HomePage() {
                   <EditorialReveal
                     key={promise.title}
                     delay={idx * 0.07}
-                    className="rounded-3xl bg-[#faf7f2] border border-[#dcb47a]/40 p-6 hover:border-[#0b406f]/50 transition-colors"
+                    className="rounded-3xl bg-[#faf7f0]/92 backdrop-blur-sm border border-[#d4af37]/40 p-6 hover:border-[#d4af37] transition-colors"
                   >
-                    <div className="font-display text-2xl font-semibold text-[#222325] mb-2">
+                    <div className="font-display text-2xl font-semibold text-[#1c1813] mb-2">
                       {promise.title}
                     </div>
                     <p className="text-sm text-[#5c554c] leading-relaxed">
@@ -217,17 +231,16 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Asymmetric Architectural Editorial Mosaic (Sorrento + Vineyard aesthetic) */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
-            <EditorialReveal className="md:col-span-7 relative overflow-hidden rounded-3xl border border-[#dcb47a]/40 h-80 sm:h-96 group">
+            <EditorialReveal className="md:col-span-7 relative overflow-hidden rounded-3xl border border-[#d4af37]/40 h-80 sm:h-96 group">
               <img
                 src="/images/room-garden-villa.jpg"
                 alt="MidHotel Olive Courtyard"
                 className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#16202a]/70 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-6 text-[#f7f3ec]">
-                <span className="text-[10px] uppercase tracking-[0.22em] text-[#dcb47a] block">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1c1813]/75 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-6 text-[#faf7f0]">
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#e8cd79] block">
                   The Vineyard Inspiration
                 </span>
                 <span className="font-display text-2xl font-medium">
@@ -238,16 +251,16 @@ export default function HomePage() {
 
             <EditorialReveal
               delay={0.12}
-              className="md:col-span-5 relative overflow-hidden rounded-3xl border border-[#dcb47a]/40 h-80 sm:h-96 group"
+              className="md:col-span-5 relative overflow-hidden rounded-3xl border border-[#d4af37]/40 h-80 sm:h-96 group"
             >
               <img
                 src="/images/room-courtyard.jpg"
                 alt="Sorrento Limestone Suite"
                 className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#16202a]/70 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-6 text-[#f7f3ec]">
-                <span className="text-[10px] uppercase tracking-[0.22em] text-[#dcb47a] block">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1c1813]/75 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-6 text-[#faf7f0]">
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#e8cd79] block">
                   Hotel du Tasso Inspiration
                 </span>
                 <span className="font-display text-2xl font-medium">
@@ -259,27 +272,25 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Multi-Angle 3D Rooms Showcase (6 Distinct Rooms with Unique Photos) */}
-      <RoomsShowcase
-        lang={lang}
-        selectedRoomId={selectedRoom.id}
-        onSelectRoom={(room) => setSelectedRoom(room)}
-      />
-
-      {/* Interactive Calendar + Instant Price & Guest Calculator */}
-      <BookingCalculator
-        lang={lang}
-        selectedRoom={selectedRoom}
-        onChangeRoom={setSelectedRoom}
-        bookings={bookings}
-        onCreateBooking={addBooking}
-      />
+      {/* Multi-Angle 3D Rooms Showcase (8 Distinct Rooms with Guest Capacity Badges) */}
+      <div className="relative z-10">
+        <RoomsShowcase
+          lang={lang}
+          selectedRoomId={selectedRoom.id}
+          onSelectRoom={(room) => {
+            setSelectedRoom(room);
+            setBookingModalOpen(true);
+          }}
+        />
+      </div>
 
       {/* Library, Terrace, Nearby Restaurants/Karaoke/Spa, Location & Managers */}
-      <ExperienceSections lang={lang} />
+      <div className="relative z-10">
+        <ExperienceSections lang={lang} />
+      </div>
 
       {/* Editorial Footer */}
-      <footer className="bg-[#1c1813] text-[#f2ead9] py-14 px-4 sm:px-8 border-t border-[#d4af37]/40">
+      <footer className="relative z-10 bg-[#1c1813] text-[#f2ead9] py-14 px-4 sm:px-8 border-t border-[#d4af37]/40">
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-8">
           <div className="flex items-center gap-4">
             <img
@@ -316,6 +327,17 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* Booking & Calendar Modal (Replaces the heavy Photo 3 inline panel) */}
+      <BookingModal
+        open={bookingModalOpen}
+        onClose={() => setBookingModalOpen(false)}
+        lang={lang}
+        selectedRoom={selectedRoom}
+        onChangeRoom={setSelectedRoom}
+        bookings={bookings}
+        onCreateBooking={addBooking}
+      />
 
       {/* Floating AI Concierge */}
       <AiConcierge lang={lang} />
