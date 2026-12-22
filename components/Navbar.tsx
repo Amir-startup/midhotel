@@ -66,16 +66,28 @@ export function Navbar({
 
   const headerRef = useRef<HTMLElement>(null);
 
-  // Close any open dropdown or mobile menu when tapping/clicking outside
+  // Close any open dropdown or mobile menu when tapping/clicking outside or pressing Escape
   useEffect(() => {
-    const handleOutside = (e: PointerEvent) => {
+    const handleOutside = (e: Event) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setActiveHover(null);
         setMenuOpen(false);
       }
     };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveHover(null);
+        setMenuOpen(false);
+      }
+    };
     document.addEventListener("pointerdown", handleOutside);
-    return () => document.removeEventListener("pointerdown", handleOutside);
+    document.addEventListener("touchstart", handleOutside, { passive: true });
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, []);
 
   // Quick hover-calendar booking state
@@ -193,8 +205,12 @@ export function Navbar({
           {/* Номера */}
           <div
             className="relative py-2"
-            onMouseEnter={() => setActiveHover("rooms")}
-            onMouseLeave={() => setActiveHover(null)}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") setActiveHover("rooms");
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") setActiveHover(null);
+            }}
           >
             <button
               type="button"
@@ -272,8 +288,12 @@ export function Navbar({
           {/* Рядом */}
           <div
             className="relative py-2"
-            onMouseEnter={() => setActiveHover("nearby")}
-            onMouseLeave={() => setActiveHover(null)}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") setActiveHover("nearby");
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") setActiveHover(null);
+            }}
           >
             <button
               type="button"
@@ -361,11 +381,15 @@ export function Navbar({
           {/* Забронировать -> Full Mini Calendar + Instant Booking */}
           <div
             className="relative py-2"
-            onMouseEnter={() => {
-              setActiveHover("book");
-              setQuickBooked(false);
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") {
+                setActiveHover("book");
+                setQuickBooked(false);
+              }
             }}
-            onMouseLeave={() => setActiveHover(null)}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") setActiveHover(null);
+            }}
           >
             <button
               type="button"

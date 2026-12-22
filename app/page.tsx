@@ -41,15 +41,15 @@ export default function HomePage() {
 
   return (
     <div id="top" className="relative min-h-screen flex flex-col bg-[#faf7f0] text-[#1c1813]">
-      {/* Slow-Floating Liquid Gold Silk Background (subtle & readable) */}
+      {/* Slow-Floating Liquid Gold Silk Background (visible, smooth & readable) */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <img
           src="/images/gold-silk-bg.jpg"
           alt=""
           aria-hidden="true"
-          className="h-full w-full object-cover animate-gold-float opacity-25"
+          className="h-full w-full object-cover animate-gold-float opacity-45"
         />
-        <div className="absolute inset-0 bg-[#faf7f0]/82 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-[#faf7f0]/68 backdrop-blur-[1px]" />
       </div>
 
       <Navbar

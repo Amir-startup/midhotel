@@ -59,7 +59,7 @@ export function RoomsShowcase({
   return (
     <section
       id="rooms"
-      className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f2ead9]/65 border-t border-[#d4af37]/30"
+      className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f2ead9]/45 backdrop-blur-[2px] border-t border-[#d4af37]/30"
     >
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-14">

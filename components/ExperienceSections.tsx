@@ -47,7 +47,7 @@ export function ExperienceSections({ lang }: { lang: Language }) {
   return (
     <>
       {/* Private Book Library */}
-      <section id="library" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#ebe3d5]/65">
+      <section id="library" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f2ead9]/45 backdrop-blur-[2px]">
         <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <EditorialReveal className="lg:col-span-6">
             <div className="relative overflow-hidden rounded-3xl border border-[#dfd3c0] shadow-[0_22px_55px_-25px_rgba(40,39,39,0.28)] group">
@@ -173,7 +173,7 @@ export function ExperienceSections({ lang }: { lang: Language }) {
       </section>
 
       {/* Nearby Restaurants, Karaoke, Entertainment + Location Link */}
-      <section id="nearby" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f5f2ef]">
+      <section id="nearby" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#faf7f0]/55 backdrop-blur-[2px]">
         <div className="mx-auto max-w-7xl">
           <EditorialReveal className="max-w-3xl mb-14">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#344541] mb-3">
@@ -280,7 +280,7 @@ export function ExperienceSections({ lang }: { lang: Language }) {
       </section>
 
       {/* Kind Administration & Registrars */}
-      <section id="team" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#ebe3d5]/55">
+      <section id="team" className="py-24 sm:py-32 px-4 sm:px-8 bg-[#f2ead9]/45 backdrop-blur-[2px]">
         <div className="mx-auto max-w-7xl">
           <EditorialReveal className="max-w-3xl mb-14">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#344541] mb-3">
