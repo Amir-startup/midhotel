@@ -190,7 +190,11 @@ export function AiConcierge({ lang }: { lang: Language }) {
       >
         <Sparkles className="h-4 w-4 text-[#d4af37]" />
         <span className="text-xs font-semibold uppercase tracking-[0.14em]">
-          AI Concierge
+          {lang === "ru"
+            ? "AI Консультант"
+            : lang === "uz"
+            ? "AI Konsultant"
+            : "AI Consultant"}
         </span>
       </motion.button>
     </div>

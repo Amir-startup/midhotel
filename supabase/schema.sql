@@ -28,8 +28,8 @@ create table if not exists public.rooms (
   created_at timestamptz not null default now()
 );
 
--- 2. Bookings table
-create table if not exists public.bookings (
+-- 2. Booking table (все брони и информация о них)
+create table if not exists public.booking (
   id uuid primary key default uuid_generate_v4(),
   guest_name text not null,
   guest_phone text not null,
@@ -79,15 +79,15 @@ create table if not exists public.library_books (
 
 -- Row Level Security (RLS)
 alter table public.rooms enable row level security;
-alter table public.bookings enable row level security;
+alter table public.booking enable row level security;
 alter table public.staff_profiles enable row level security;
 alter table public.library_books enable row level security;
 
 -- Public read access for rooms, library, and booking availability
 create policy "Public can view rooms" on public.rooms for select using (true);
 create policy "Public can view library books" on public.library_books for select using (true);
-create policy "Public can view bookings for calendar" on public.bookings for select using (true);
-create policy "Public can create bookings" on public.bookings for insert with check (true);
-create policy "Authenticated staff can update bookings" on public.bookings for update using (auth.role() = 'authenticated');
+create policy "Public can view booking for calendar" on public.booking for select using (true);
+create policy "Public can create booking" on public.booking for insert with check (true);
+create policy "Authenticated staff can update booking" on public.booking for update using (auth.role() = 'authenticated');
 create policy "Public can view staff registrars" on public.staff_profiles for select using (true);
 create policy "Staff can register profile" on public.staff_profiles for insert with check (true);

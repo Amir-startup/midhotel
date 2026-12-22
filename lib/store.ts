@@ -19,7 +19,7 @@ export function useBookingsStore() {
     const supabase = getSupabaseClient();
     if (supabase && isSupabaseConfigured) {
       const { data, error } = await supabase
-        .from("bookings")
+        .from("booking")
         .select("*")
         .order("created_at", { ascending: false });
 
@@ -89,7 +89,7 @@ export function useBookingsStore() {
       const supabase = getSupabaseClient();
       if (supabase && isSupabaseConfigured) {
         const { data, error } = await supabase
-          .from("bookings")
+          .from("booking")
           .insert({
             guest_name: newBooking.guestName,
             guest_phone: newBooking.guestPhone,
@@ -137,7 +137,7 @@ export function useBookingsStore() {
     async (id: string, status: BookingRecord["status"]) => {
       const supabase = getSupabaseClient();
       if (supabase && isSupabaseConfigured) {
-        await supabase.from("bookings").update({ status }).eq("id", id);
+        await supabase.from("booking").update({ status }).eq("id", id);
       }
       setBookings((prev) => {
         const next = prev.map((b) => (b.id === id ? { ...b, status } : b));
