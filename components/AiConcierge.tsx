@@ -35,6 +35,7 @@ export function AiConcierge({ lang }: { lang: Language }) {
     const trimmed = textToSend.trim();
     if (!trimmed || loading) return;
 
+    const historySnapshot = messages;
     setMessages((prev) => [
       ...(prev.length === 0 ? [{ role: "assistant" as const, text: t.welcome }] : prev),
       { role: "user", text: trimmed },
@@ -46,7 +47,11 @@ export function AiConcierge({ lang }: { lang: Language }) {
       const res = await fetch("/api/ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed, lang }),
+        body: JSON.stringify({
+          message: trimmed,
+          lang,
+          history: historySnapshot,
+        }),
       });
 
       if (res.ok) {
