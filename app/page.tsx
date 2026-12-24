@@ -18,6 +18,7 @@ import { useBookingsStore } from "@/lib/store";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { Navbar } from "@/components/Navbar";
 import { EditorialReveal } from "@/components/Reveal";
+import { FloatingGold3DBackground } from "@/components/FloatingGold3DBackground";
 import { CinematicHeroReel } from "@/components/CinematicHeroReel";
 import { RoomsShowcase } from "@/components/RoomsShowcase";
 import { BookingModal } from "@/components/BookingModal";
@@ -41,16 +42,8 @@ export default function HomePage() {
 
   return (
     <div id="top" className="relative min-h-screen flex flex-col bg-[#faf7f0] text-[#1c1813]">
-      {/* Slow-Floating Liquid Gold Silk Background (visible, smooth & readable) */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <img
-          src="/images/gold-silk-bg.jpg"
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-cover animate-gold-float opacity-45"
-        />
-        <div className="absolute inset-0 bg-[#faf7f0]/68 backdrop-blur-[1px]" />
-      </div>
+      {/* 3D Floating Golden Wall & Hotel Arches Background */}
+      <FloatingGold3DBackground />
 
       <Navbar
         lang={lang}

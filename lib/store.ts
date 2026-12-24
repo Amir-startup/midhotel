@@ -74,7 +74,29 @@ export function useBookingsStore() {
     const timer = window.setTimeout(() => {
       void loadBookings(false);
     }, 0);
-    return () => window.clearTimeout(timer);
+
+    // Subscribe to Supabase Realtime so new bookings arrive instantaneously
+    const supabase = getSupabaseClient();
+    const channel =
+      supabase && isSupabaseConfigured
+        ? supabase
+            .channel("booking-realtime")
+            .on(
+              "postgres_changes",
+              { event: "*", schema: "public", table: "booking" },
+              () => {
+                void loadBookings(false);
+              }
+            )
+            .subscribe()
+        : null;
+
+    return () => {
+      window.clearTimeout(timer);
+      if (channel && supabase) {
+        void supabase.removeChannel(channel);
+      }
+    };
   }, [loadBookings]);
 
   const addBooking = useCallback(

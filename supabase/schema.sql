@@ -91,3 +91,7 @@ create policy "Public can create booking" on public.booking for insert with chec
 create policy "Authenticated staff can update booking" on public.booking for update using (auth.role() = 'authenticated');
 create policy "Public can view staff registrars" on public.staff_profiles for select using (true);
 create policy "Staff can register profile" on public.staff_profiles for insert with check (true);
+
+-- Enable instant Supabase Realtime for booking table
+alter table public.booking replica identity full;
+alter publication supabase_realtime add table public.booking;
