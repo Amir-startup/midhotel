@@ -76,6 +76,7 @@ export async function GET(request: Request) {
     const payload: Record<string, unknown> = { url: webhookUrl };
     if (secret) payload.secret_token = secret;
     const result = await callTelegram(token, "setWebhook", payload);
+    console.log("[MidHotel Telegram] setWebhook:", webhookUrl, result);
     return NextResponse.json({ configured: true, webhookUrl, result });
   }
 
@@ -90,6 +91,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const token = process.env.TELEGRAM_BOT_TOKEN ?? "";
   if (!token) {
+    console.error("[MidHotel Telegram] TELEGRAM_BOT_TOKEN is not configured");
     return NextResponse.json(
       { ok: false, error: "TELEGRAM_BOT_TOKEN is not configured" },
       { status: 500 }
@@ -103,12 +105,14 @@ export async function POST(request: Request) {
       "x-telegram-bot-api-secret-token"
     );
     if (incomingSecret !== expectedSecret) {
+      console.warn("[MidHotel Telegram] Unauthorized secret token");
       return NextResponse.json({ ok: false }, { status: 401 });
     }
   }
 
   try {
     const update = (await request.json()) as TelegramUpdate;
+    console.log("[MidHotel Telegram] Incoming update:", JSON.stringify(update).slice(0, 300));
 
     // 1. Handle inline button clicks
     if (update.callback_query) {
@@ -181,7 +185,8 @@ export async function POST(request: Request) {
     });
 
     const history = chatSessions.get(chatId) ?? [];
-    const { reply } = await askMidHotelConsultant(text, lang, history);
+    const { reply, provider } = await askMidHotelConsultant(text, lang, history);
+    console.log(`[MidHotel Telegram] chatId=${chatId} provider=${provider}`);
 
     chatSessions.set(chatId, [
       ...history.slice(-8),
@@ -189,13 +194,15 @@ export async function POST(request: Request) {
       { role: "assistant", text: reply },
     ]);
 
-    await callTelegram(token, "sendMessage", {
+    const tgSend = await callTelegram(token, "sendMessage", {
       chat_id: chatId,
       text: reply,
     });
+    console.log(`[MidHotel Telegram] sendMessage ok=${Boolean(tgSend?.ok)}`);
 
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (err) {
+    console.error("[MidHotel Telegram] Webhook error:", err);
     return NextResponse.json({ ok: true });
   }
 }

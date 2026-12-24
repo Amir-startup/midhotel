@@ -99,13 +99,23 @@ export async function askMidHotelConsultant(
           const text =
             data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
           if (text) {
+            console.log(`[MidHotel AI] Gemini success via ${modelName}`);
             return { reply: text, provider: `gemini:${modelName}` };
           }
+        } else {
+          const errText = await geminiRes.text();
+          console.error(
+            `[MidHotel AI] Gemini ${modelName} HTTP ${geminiRes.status}:`,
+            errText.slice(0, 300)
+          );
         }
       }
-    } catch {
+    } catch (err) {
+      console.error("[MidHotel AI] Gemini request failed:", err);
       // Fall back to local consultant below
     }
+  } else {
+    console.warn("[MidHotel AI] GEMINI_API_KEY missing, using fallback");
   }
 
   return {

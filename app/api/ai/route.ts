@@ -11,13 +11,16 @@ export async function POST(request: Request) {
     };
     const lang: Language = body.lang ?? "ru";
     const history = Array.isArray(body.history) ? body.history : [];
+    console.log(`[MidHotel /api/ai] lang=${lang} msg="${(body.message ?? "").slice(0, 80)}"`);
     const result = await askMidHotelConsultant(
       body.message ?? "",
       lang,
       history
     );
+    console.log(`[MidHotel /api/ai] provider=${result.provider}`);
     return NextResponse.json(result);
-  } catch {
+  } catch (err) {
+    console.error("[MidHotel /api/ai] Error:", err);
     return NextResponse.json(
       { reply: "MidHotel AI Консультант готов помочь вам.", provider: "fallback" },
       { status: 200 }
