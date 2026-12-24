@@ -99,14 +99,19 @@ export async function POST(request: Request) {
   }
 
   // Optional webhook secret verification
-  const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
   if (expectedSecret) {
     const incomingSecret = request.headers.get(
       "x-telegram-bot-api-secret-token"
     );
-    if (incomingSecret !== expectedSecret) {
-      console.warn("[MidHotel Telegram] Unauthorized secret token");
+    if (incomingSecret && incomingSecret !== expectedSecret) {
+      console.warn("[MidHotel Telegram] Invalid secret token mismatch");
       return NextResponse.json({ ok: false }, { status: 401 });
+    }
+    if (!incomingSecret) {
+      console.warn(
+        "[MidHotel Telegram] TELEGRAM_WEBHOOK_SECRET is set, but Telegram did not send header. Run ?setup=1&url=https://midhotel.vercel.app to sync."
+      );
     }
   }
 
